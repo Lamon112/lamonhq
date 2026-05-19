@@ -329,28 +329,62 @@ export interface RouteContext {
   previousTemplateId?: string | null;
 }
 
+/**
+ * EXPLICIT FUNNEL WHITELIST — bot only auto-replies to intents that
+ * came from a clear marketing-funnel CTA keyword. Everything else
+ * returns null = bot stays silent and Leonardo handles personally.
+ *
+ * Background (Leonardo 2026-05-19): friends and unrelated contacts who
+ * DM'd @lamonleonardo with messages like "Hej, kako si?" or random
+ * sentences were getting the PDF + €1-2K side-income pitch because the
+ * NEW-stage branch caught `unclear`, `generic_question`, and `greeting`
+ * as fallthrough into `tplOpening`. That's a credibility-burning bug.
+ *
+ * Rules:
+ *   - Whitelist = explicit CTA keywords from IG/TT/Skool funnels +
+ *     mid-funnel responses (qualifying_answer).
+ *   - `greeting`, `info` (LLM-fallback), `generic_question`, `unclear`,
+ *     `yt_youtube` (broad) all SILENT. If a real funnel user typed a
+ *     borderline phrase, Leonardo replies manually — better than
+ *     auto-spamming a friend.
+ *   - `ghost_unsubscribe` + `escalate_to_leo` handled before the gate
+ *     so opt-outs and explicit Leonardo-asks always get acknowledged.
+ *
+ * Adding intents here = explicit decision. Don't loosen casually.
+ */
+const EXPLICIT_FUNNEL_INTENTS = new Set<TelegramIntent>([
+  "zlatna_knjiga",
+  "quiz_request",
+  "mentorstvo",
+  "premium_question",
+  "premium_join",
+  "qualifying_answer",
+]);
+
 export function routeTemplate(ctx: RouteContext): RenderedTemplate | null {
   const { intent, currentStage, vars, capturedFields, previousTemplateId } = ctx;
 
   // OPT-OUT — always wins
   if (intent === "ghost_unsubscribe") return tplOptOut(vars);
 
-  // ESCALATE — high-intent, hand to Leonardo regardless of stage
+  // ESCALATE — explicit "želim govoriti s Leonardom" / "zovi me" etc.
+  // This IS a real lead signal (user typed an unambiguous escalation
+  // phrase), so we acknowledge with the handover template. Not subject
+  // to the funnel-whitelist gate below.
   if (intent === "escalate_to_leo") return tplMentorHandover(vars);
 
-  // STAGE: NEW — first contact
+  // ═══════ WHITELIST GATE (Leonardo 2026-05-19) ═══════
+  // If the intent isn't a clear funnel signal, the bot says nothing.
+  // Poller logs a "no-template" event; Leonardo can see the DM in his
+  // Telegram inbox and reply manually.
+  if (!EXPLICIT_FUNNEL_INTENTS.has(intent)) return null;
+
+  // STAGE: NEW — first contact (only reached for whitelisted intents)
   if (currentStage === "new") {
-    if (intent === "greeting") return tplGreetingResponse(vars);
     // Quiz request short-circuits — give them the link immediately.
     // Quiz IS the qualifying flow; no need to ask 3 Q's first.
     if (intent === "quiz_request") return tplQuizLink(vars);
-    if (
-      intent === "zlatna_knjiga" ||
-      intent === "yt_youtube" ||
-      intent === "info" ||
-      intent === "generic_question" ||
-      intent === "unclear"
-    ) {
+    if (intent === "zlatna_knjiga") {
       return tplOpening(vars);
     }
     if (intent === "mentorstvo") {
