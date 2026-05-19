@@ -167,8 +167,16 @@ export async function sendTestTelegram(): Promise<{
  * Server-side helper used from cron paths and other server actions.
  * Auto-no-op if Telegram not configured for a user.
  *
- * Pass userId for service-role lookups (cron). Otherwise it uses the
- * authenticated user.
+ * Pass userId for service-role lookups (cron). Otherwise it tries the
+ * authenticated user, then falls back to a service-role lookup of the
+ * first/only telegram integration (single-tenant deployment).
+ *
+ * Leonardo 2026-05-19: previously, calls from cron/route handlers
+ * without userId silently no-op'd because createClient() needs an auth
+ * session that cron doesn't have. Now they use the service-role
+ * fallback so YT backfill, IG auto-reply, Vapi, etc. actually
+ * deliver. Single tenant assumption — if multi-user this needs
+ * explicit per-user routing.
  */
 export async function pushTelegramNotification(
   notifKind: "briefing" | "followups" | "inbound",
@@ -194,13 +202,38 @@ export async function pushTelegramNotification(
         .maybeSingle();
       cfg = (data?.config as TelegramConfig | undefined) ?? null;
     } else {
-      const supabase = await createClient();
-      const { data } = await supabase
-        .from("integrations")
-        .select("config")
-        .eq("provider", "telegram")
-        .maybeSingle();
-      cfg = (data?.config as TelegramConfig | undefined) ?? null;
+      // Try auth context first
+      try {
+        const supabase = await createClient();
+        const { data } = await supabase
+          .from("integrations")
+          .select("config")
+          .eq("provider", "telegram")
+          .maybeSingle();
+        cfg = (data?.config as TelegramConfig | undefined) ?? null;
+      } catch {
+        cfg = null;
+      }
+
+      // Fallback: no auth user (e.g. cron, webhook, edge route). Use
+      // service-role to grab the single telegram integration. Required
+      // because most cron paths call this without a userId argument.
+      if (!cfg?.bot_token || !cfg.chat_id) {
+        const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+        const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+        if (!url || !serviceKey) return;
+        const admin = createAdminClient(url, serviceKey, {
+          auth: { persistSession: false },
+        });
+        const { data } = await admin
+          .from("integrations")
+          .select("config")
+          .eq("provider", "telegram")
+          .order("created_at", { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        cfg = (data?.config as TelegramConfig | undefined) ?? null;
+      }
     }
 
     if (!cfg?.bot_token || !cfg.chat_id) return;
