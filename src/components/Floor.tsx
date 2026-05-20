@@ -48,8 +48,10 @@ export function Floor({ floor, floorIndex, isLast, onRoomClick }: FloorProps) {
 
       <div
         className={
-          "grid grid-cols-1 sm:grid-cols-2 " +
-          (floor.rooms.length === 4 ? "lg:grid-cols-4 " : "lg:grid-cols-3 ") +
+          "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 " +
+          // 6+ rooms (current operations + intelligence floors) get 4-col
+          // desktop layout to keep tiles legible; smaller floors stay 3-col.
+          (floor.rooms.length >= 6 ? "lg:grid-cols-4 " : "lg:grid-cols-3 ") +
           (isLast ? "" : "border-b border-border-strong")
         }
       >

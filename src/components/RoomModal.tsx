@@ -106,7 +106,7 @@ export function RoomModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
         >
           <motion.div
             initial={{ scale: 0.94, y: 20, opacity: 0 }}
@@ -114,25 +114,25 @@ export function RoomModal({
             exit={{ scale: 0.96, y: 10, opacity: 0 }}
             transition={{ type: "spring", damping: 22, stiffness: 260 }}
             onClick={(e) => e.stopPropagation()}
-            className="scrollbar-thin relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-gold/30 bg-bg-elevated p-6 shadow-2xl"
+            className="scrollbar-thin relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-gold/30 bg-bg-elevated p-4 shadow-2xl sm:max-h-[88vh] sm:rounded-2xl sm:p-6"
           >
             <button
               onClick={onClose}
-              className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-md border border-border bg-bg-elevated text-text-dim transition-colors hover:border-gold/50 hover:text-text"
+              className="sticky right-0 top-0 z-20 -mr-1 -mt-1 ml-auto flex h-9 w-9 items-center justify-center rounded-md border border-border bg-bg-elevated/90 text-text-dim backdrop-blur transition-colors hover:border-gold/50 hover:text-text sm:absolute sm:right-4 sm:top-4 sm:-mr-0 sm:-mt-0 sm:h-8 sm:w-8"
               aria-label="Zatvori"
             >
-              <X size={16} />
+              <X size={18} />
             </button>
 
-            <div className="mb-5 flex items-start gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-gold/40 bg-gold/10 text-3xl">
+            <div className="-mt-9 mb-5 flex items-start gap-3 sm:-mt-0 sm:gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-gold/40 bg-gold/10 text-2xl sm:h-14 sm:w-14 sm:text-3xl">
                 {room.emoji}
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-[0.2em] text-text-muted">
                   Room · Floor {room.floor}
                 </div>
-                <h2 className="text-2xl font-semibold text-text">
+                <h2 className="text-xl font-semibold text-text sm:text-2xl">
                   {room.name}
                 </h2>
                 <p className="text-sm text-text-dim">{room.tagline}</p>

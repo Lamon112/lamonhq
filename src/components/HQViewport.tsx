@@ -114,22 +114,25 @@ function ViewControls({
   if (hidden) return null;
   const isVault = view === "vault";
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2">
+    <div className="fixed bottom-3 right-3 z-40 flex items-center gap-2 sm:bottom-4 sm:right-4">
       {/* Show/hide panels toggle — only visible in vault mode */}
       {isVault && (
         <button
           type="button"
           onClick={onTogglePanels}
           title={showPanels ? "Sakrij action panele" : "Prikaži action panele"}
+          aria-label={showPanels ? "Sakrij action panele" : "Prikaži action panele"}
           className={
-            "flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-lg backdrop-blur-md transition-colors " +
+            "flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium shadow-lg backdrop-blur-md transition-colors sm:px-2.5 sm:py-1.5 sm:text-[11px] " +
             (showPanels
               ? "border-emerald-500/60 bg-black/70 text-emerald-200 hover:border-emerald-400"
               : "border-amber-500/40 bg-black/70 text-amber-200/70 hover:border-amber-400 hover:text-amber-200")
           }
         >
-          {showPanels ? <EyeOff size={12} /> : <Eye size={12} />}
-          <span>{showPanels ? "Hide panels" : "Show panels"}</span>
+          {showPanels ? <EyeOff size={14} /> : <Eye size={14} />}
+          <span className="hidden sm:inline">
+            {showPanels ? "Hide panels" : "Show panels"}
+          </span>
         </button>
       )}
 
@@ -139,7 +142,7 @@ function ViewControls({
         onClick={onToggleView}
         title={`Switch to ${isVault ? "Classic" : "Vault"} view (Alt+V)`}
         className={
-          "flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-medium shadow-lg backdrop-blur-md transition-colors " +
+          "flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium shadow-lg backdrop-blur-md transition-colors sm:px-3 sm:py-1.5 sm:text-[11px] " +
           (isVault
             ? "border-amber-500/60 bg-black/70 text-amber-200 hover:border-amber-400 hover:bg-black/90"
             : "border-border bg-bg-elevated/80 text-text-muted hover:border-gold/50 hover:text-gold")
@@ -147,12 +150,12 @@ function ViewControls({
       >
         {isVault ? (
           <>
-            <ClassicBuilding size={13} />
+            <ClassicBuilding size={14} />
             <span>Exit Vault</span>
           </>
         ) : (
           <>
-            <BoxSelect size={13} />
+            <BoxSelect size={14} />
             <span>Enter Vault</span>
           </>
         )}

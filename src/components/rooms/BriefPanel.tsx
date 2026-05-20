@@ -190,7 +190,7 @@ export function BriefPanel({ initialList }: BriefPanelProps) {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <StatTile label="Nadolazeći" value={String(upcoming.length)} />
         <StatTile label="Hot bez termina" value={String(topCandidates.length)} />
         <StatTile label="Total leadova" value={String(initialList.length)} />

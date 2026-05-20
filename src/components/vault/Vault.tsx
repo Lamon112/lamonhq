@@ -280,7 +280,7 @@ export function Vault({}: VaultProps) {
       {/* Dot-grid + scanlines background layer */}
       <div className="pointer-events-none absolute inset-0 vault-scanlines" />
 
-      <div className="mx-auto max-w-[1400px] px-4 pb-12 pt-8 lg:px-8">
+      <div className="mx-auto max-w-[1400px] px-3 pb-8 pt-4 sm:px-4 sm:pb-12 sm:pt-8 lg:px-8">
         {/* Minimal terminal banner — no logos, just nameplate */}
         <div className="mb-4 flex items-baseline justify-between border-b border-amber-700/30 pb-2 font-mono text-amber-300/80">
           <div className="text-[10px] uppercase tracking-[0.3em]">
@@ -329,7 +329,7 @@ export function Vault({}: VaultProps) {
             ))}
           </div>
 
-          <div className="px-6 py-5 lg:px-10 lg:py-8">
+          <div className="px-3 py-4 sm:px-6 sm:py-5 lg:px-10 lg:py-8">
             {floors.map((floor, fi) => (
               <FloorRow
                 key={floor.number}

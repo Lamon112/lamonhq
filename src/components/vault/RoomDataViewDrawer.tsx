@@ -93,7 +93,7 @@ function DrawerInner({
         transition={{ type: "spring", damping: 28, stiffness: 220 }}
         className="fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-2xl flex-col border-l-2 border-amber-500/40 bg-bg-elevated/98 backdrop-blur-md shadow-[-12px_0_60px_rgba(0,0,0,0.6)]"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-border-strong px-4 py-3">
+        <div className="flex items-start justify-between gap-2 border-b border-border-strong px-3 py-3 sm:gap-3 sm:px-4">
           <div className="min-w-0 flex-1">
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-text-muted">
               Quick View
@@ -104,13 +104,13 @@ function DrawerInner({
           </div>
           <button
             onClick={onClose}
-            className="rounded-md border border-border bg-bg-card p-1.5 text-text-muted hover:border-gold/50 hover:text-text"
+            className="shrink-0 rounded-md border border-border bg-bg-card p-2 text-text-muted hover:border-gold/50 hover:text-text sm:p-1.5"
             aria-label="Close"
           >
-            <X size={14} />
+            <X size={16} />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-4 py-4 scrollbar-thin">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 scrollbar-thin sm:px-4 sm:py-4">
           {!payload ? (
             <div className="flex items-center gap-2 text-sm text-text-muted">
               <Loader2 size={14} className="animate-spin" /> Loading…

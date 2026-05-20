@@ -28,7 +28,7 @@ export function Building({ data }: BuildingProps) {
 
   return (
     <main className="dot-grid relative flex-1">
-      <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8 lg:py-10">
+      <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 sm:py-8 lg:px-8 lg:py-10">
         <div className="relative overflow-hidden rounded-2xl border border-border-strong bg-bg/60">
           <div
             aria-hidden

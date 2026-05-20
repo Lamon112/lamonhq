@@ -144,34 +144,37 @@ function ConsoleInner({
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: "100%", opacity: 0 }}
         transition={{ type: "spring", damping: 28, stiffness: 240 }}
-        className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t-2 border-amber-500/40 bg-bg-elevated/98 backdrop-blur-xl shadow-[0_-12px_60px_rgba(0,0,0,0.6)]"
+        className="fixed inset-x-0 bottom-0 z-50 max-h-[90vh] overflow-y-auto overscroll-contain rounded-t-2xl border-t-2 border-amber-500/40 bg-bg-elevated/98 backdrop-blur-xl shadow-[0_-12px_60px_rgba(0,0,0,0.6)] sm:max-h-[85vh]"
       >
+        {/* Drag-handle bar (mobile UX cue — purely cosmetic, no JS) */}
+        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-text-muted/30 sm:hidden" />
+
         {/* Header */}
-        <div className="sticky top-0 z-10 border-b border-border-strong bg-bg-elevated/95 px-4 py-3 backdrop-blur-md">
-          <div className="mx-auto flex max-w-4xl items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md border border-current bg-black/40 text-2xl">
+        <div className="sticky top-0 z-10 border-b border-border-strong bg-bg-elevated/95 px-3 py-2.5 backdrop-blur-md sm:px-4 sm:py-3">
+          <div className="mx-auto flex max-w-4xl items-center gap-2 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-current bg-black/40 text-xl sm:h-10 sm:w-10 sm:text-2xl">
               {agent.emoji}
             </div>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-text-muted">
                 Vault Console — {agent.name}
               </div>
-              <h2 className="text-base font-semibold text-text">
+              <h2 className="truncate text-base font-semibold text-text">
                 {agent.room}
               </h2>
             </div>
             <button
               onClick={onClose}
-              className="rounded-md border border-border bg-bg-card p-1.5 text-text-muted hover:border-gold/50 hover:text-text"
+              className="shrink-0 rounded-md border border-border bg-bg-card p-2 text-text-muted hover:border-gold/50 hover:text-text sm:p-1.5"
               aria-label="Close"
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           </div>
         </div>
 
         {/* Body */}
-        <div className="mx-auto max-w-4xl px-4 py-5 space-y-6">
+        <div className="mx-auto max-w-4xl space-y-5 px-3 py-4 sm:px-4 sm:py-5 sm:space-y-6">
           {/* Action list */}
           <section>
             <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-text-muted">

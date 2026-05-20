@@ -82,41 +82,65 @@ export function ResourceBar({ stats, xp, user, inlineSlot }: ResourceBarProps) {
 
   return (
     <header className="hq-classic-only sticky top-0 z-40 border-b border-border-strong bg-bg-elevated/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:gap-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md border border-gold/40 bg-gold/10 text-gold">
-            <span className="text-lg font-bold">L</span>
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 py-2.5 sm:px-4 sm:py-3 lg:flex-row lg:items-center lg:gap-6 lg:px-8">
+        <div className="flex items-center justify-between gap-3 lg:justify-start">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md border border-gold/40 bg-gold/10 text-gold">
+              <span className="text-lg font-bold">L</span>
+            </div>
+            <div className="leading-tight">
+              <div className="text-sm font-semibold tracking-wide text-text">
+                LAMON <span className="text-gold">HQ</span>
+              </div>
+              <div className="text-[10px] uppercase tracking-[0.2em] text-text-muted">
+                Agency Operations
+              </div>
+            </div>
           </div>
-          <div className="leading-tight">
-            <div className="text-sm font-semibold tracking-wide text-text">
-              LAMON <span className="text-gold">HQ</span>
-            </div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-text-muted">
-              Agency Operations
-            </div>
+          {/* Account button moves up next to logo on mobile so it stays
+              reachable without scrolling through all the tiles. */}
+          <div className="relative lg:hidden">
+            <button
+              onClick={() => setMenuOpen((s) => !s)}
+              className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-bg-card text-text-dim transition-colors hover:border-gold/50 hover:text-text"
+              aria-label="Account menu"
+            >
+              {user.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={user.avatarUrl}
+                  alt={user.fullName ?? user.email ?? ""}
+                  className="h-full w-full rounded-md object-cover"
+                />
+              ) : (
+                <User size={16} />
+              )}
+            </button>
           </div>
         </div>
 
-        <div className="flex flex-1 flex-wrap gap-2 lg:gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:flex-1 lg:flex-wrap lg:gap-3">
           {tiles.map((s, i) => (
             <motion.div
               key={s.label}
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className="flex min-w-[140px] flex-1 items-center gap-3 rounded-lg border border-border bg-bg-card/60 px-3 py-2"
+              className="flex items-center gap-2 rounded-lg border border-border bg-bg-card/60 px-2.5 py-2 sm:gap-3 sm:px-3 lg:min-w-[140px] lg:flex-1"
               data-resource-tile={s.label.toLowerCase().replace(" ", "-")}
             >
-              <span className="text-xl">{s.emoji}</span>
-              <div className="leading-tight">
+              <span className="text-lg sm:text-xl">{s.emoji}</span>
+              <div className="min-w-0 leading-tight">
                 <div className="text-[10px] uppercase tracking-wider text-text-muted">
                   {s.label}
                 </div>
-                <div className="text-base font-semibold text-text">
+                <div className="truncate text-base font-semibold text-text">
                   {s.value}
                 </div>
                 {s.delta && (
-                  <div className="text-[10px] text-text-dim">{s.delta}</div>
+                  <div className="truncate text-[10px] text-text-dim">
+                    {s.delta}
+                  </div>
                 )}
               </div>
             </motion.div>
@@ -126,33 +150,36 @@ export function ResourceBar({ stats, xp, user, inlineSlot }: ResourceBarProps) {
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: tiles.length * 0.05 }}
-              className="flex min-w-[140px] flex-1"
+              className="col-span-2 flex sm:col-span-3 lg:col-span-1 lg:min-w-[140px] lg:flex-1"
             >
               {inlineSlot}
             </motion.div>
           ) : null}
         </div>
 
-        <PlayerLevel stats={xp} />
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
+          <PlayerLevel stats={xp} />
 
-        <div className="flex min-w-[200px] flex-col gap-1.5 rounded-lg border border-gold/30 bg-gold/5 px-4 py-2">
-          <div className="flex items-baseline justify-between text-[10px] uppercase tracking-wider">
-            <span className="text-text-muted">Goal · 30K€/mj</span>
-            <span className="text-gold font-semibold">
-              {progress.toFixed(0)}%
-            </span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
-              className="h-full rounded-full bg-gradient-to-r from-gold-dim to-gold-bright"
-            />
+          <div className="flex flex-col gap-1.5 rounded-lg border border-gold/30 bg-gold/5 px-3 py-2 sm:px-4 lg:min-w-[200px]">
+            <div className="flex items-baseline justify-between text-[10px] uppercase tracking-wider">
+              <span className="text-text-muted">Goal · 30K€/mj</span>
+              <span className="text-gold font-semibold">
+                {progress.toFixed(0)}%
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 1.2, ease: "easeOut" }}
+                className="h-full rounded-full bg-gradient-to-r from-gold-dim to-gold-bright"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="relative">
+        {/* Desktop account button — mobile version lives next to the logo. */}
+        <div className="relative hidden lg:block">
           <button
             onClick={() => setMenuOpen((s) => !s)}
             className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-bg-card text-text-dim transition-colors hover:border-gold/50 hover:text-text"
@@ -173,7 +200,7 @@ export function ResourceBar({ stats, xp, user, inlineSlot }: ResourceBarProps) {
             <motion.div
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
-              className="absolute right-0 top-12 w-56 rounded-lg border border-border bg-bg-elevated p-1 shadow-xl"
+              className="absolute right-0 top-12 z-50 w-56 rounded-lg border border-border bg-bg-elevated p-1 shadow-xl"
             >
               <div className="border-b border-border px-3 py-2 text-xs">
                 <div className="font-medium text-text">
@@ -210,6 +237,50 @@ export function ResourceBar({ stats, xp, user, inlineSlot }: ResourceBarProps) {
           )}
         </div>
       </div>
+
+      {/* Mobile account menu overlay — shown when the in-logo-row button
+          toggles menuOpen. Positioned as a full-screen sheet that drops
+          from below the header so we don't fight z-index against the
+          tiles. */}
+      {menuOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="absolute right-3 top-[60px] z-50 w-56 rounded-lg border border-border bg-bg-elevated p-1 shadow-xl lg:hidden"
+        >
+          <div className="border-b border-border px-3 py-2 text-xs">
+            <div className="font-medium text-text">
+              {user.fullName ?? "Logged in"}
+            </div>
+            <div className="text-text-muted">{user.email}</div>
+          </div>
+          <Link
+            href="/import"
+            onClick={() => setMenuOpen(false)}
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-text-dim transition-colors hover:bg-bg-card hover:text-text"
+          >
+            <Database size={14} />
+            Import iz Notion-a
+          </Link>
+          <Link
+            href="/integrations"
+            onClick={() => setMenuOpen(false)}
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-text-dim transition-colors hover:bg-bg-card hover:text-text"
+          >
+            <Cable size={14} />
+            Integracije (Calendly)
+          </Link>
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-text-dim transition-colors hover:bg-bg-card hover:text-text"
+            >
+              <LogOut size={14} />
+              Odjava
+            </button>
+          </form>
+        </motion.div>
+      )}
     </header>
   );
 }
