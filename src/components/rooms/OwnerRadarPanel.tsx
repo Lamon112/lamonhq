@@ -15,6 +15,12 @@ import {
   Phone,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
+  Globe,
+  Building2,
+  User as UserIcon,
+  Star,
+  TrendingUp,
 } from "lucide-react";
 import type { OwnerRadarClinic } from "@/lib/agentOwnerRadar";
 import { packageLabel } from "@/lib/agentOwnerRadar";
@@ -321,30 +327,111 @@ function ClinicCard({
         </div>
       )}
 
-      {/* Channel + IG handle */}
+      {/* Channel + actionable contact links (IG / website / phone / email) */}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
         <span className="flex items-center gap-1.5 rounded border border-text-muted/30 bg-bg/40 px-2 py-1 text-text-dim">
           <ChannelIcon size={12} />
           {channel ?? "n/a"}
         </span>
+
         {clinic.ig_handle_personal && (
-          <span
-            className={`flex items-center gap-1 rounded border px-2 py-1 ${
+          <a
+            href={`https://instagram.com/${clinic.ig_handle_personal.replace(/^@/, "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`flex items-center gap-1 rounded border px-2 py-1 transition-colors hover:brightness-125 ${
               igFlagged || !clinic.ig_handle_verified
-                ? "border-amber-500/50 bg-amber-500/10 text-amber-200"
-                : "border-emerald-500/50 bg-emerald-500/10 text-emerald-200"
+                ? "border-amber-500/50 bg-amber-500/10 text-amber-200 hover:border-amber-400"
+                : "border-emerald-500/50 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400"
             }`}
+            title={
+              igFlagged || !clinic.ig_handle_verified
+                ? "Otvori IG (handle ZA PROVJERU — provjeri da je pravi vlasnik)"
+                : "Otvori vlasnikov IG"
+            }
           >
             {(igFlagged || !clinic.ig_handle_verified) && (
               <AlertTriangle size={11} />
             )}
-            {clinic.ig_handle_personal}
+            <span>{clinic.ig_handle_personal}</span>
+            <ExternalLink size={10} />
             {(igFlagged || !clinic.ig_handle_verified) && (
               <span className="text-[10px]">· ZA PROVJERU</span>
             )}
-          </span>
+          </a>
+        )}
+
+        {clinic.website && (
+          <a
+            href={clinic.website.startsWith("http") ? clinic.website : `https://${clinic.website}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 rounded border border-text-muted/40 bg-bg/40 px-2 py-1 text-text-dim transition-colors hover:border-gold/50 hover:text-text"
+            title="Otvori web klinike"
+          >
+            <Globe size={11} />
+            <span className="max-w-[120px] truncate">
+              {clinic.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+            </span>
+            <ExternalLink size={10} />
+          </a>
+        )}
+
+        {clinic.linkedin_url && (
+          <a
+            href={clinic.linkedin_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 rounded border border-blue-400/40 bg-blue-500/10 px-2 py-1 text-blue-200 transition-colors hover:border-blue-300"
+            title="Otvori vlasnikov LinkedIn"
+          >
+            <AtSign size={11} />
+            <span>LinkedIn</span>
+            <ExternalLink size={10} />
+          </a>
+        )}
+
+        {clinic.mobile_phone && (
+          <a
+            href={`tel:${clinic.mobile_phone.replace(/\s+/g, "")}`}
+            className="flex items-center gap-1 rounded border border-text-muted/40 bg-bg/40 px-2 py-1 text-text-dim transition-colors hover:border-gold/50 hover:text-text"
+            title="Pozovi"
+          >
+            <Phone size={11} />
+            <span>{clinic.mobile_phone}</span>
+          </a>
+        )}
+
+        {clinic.email && (
+          <a
+            href={`mailto:${clinic.email}`}
+            className="flex items-center gap-1 rounded border border-text-muted/40 bg-bg/40 px-2 py-1 text-text-dim transition-colors hover:border-gold/50 hover:text-text"
+            title="Pošalji email"
+          >
+            <Mail size={11} />
+            <span className="max-w-[160px] truncate">{clinic.email}</span>
+          </a>
         )}
       </div>
+
+      {/* Find-IG shortcut when owner personal IG isn't yet known.
+          Opens Instagram search in a new tab so Leonardo can quickly
+          find the right profile without typing. */}
+      {!clinic.ig_handle_personal && clinic.owner_name && (
+        <div className="mt-2">
+          <a
+            href={`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(clinic.owner_name)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-200 transition-colors hover:border-amber-400"
+            title="Otvori Instagram pretragu za vlasnikovo ime"
+          >
+            <AlertTriangle size={11} />
+            <span>Nemam osobni IG — pretraži IG za &quot;{clinic.owner_name}&quot;</span>
+            <ExternalLink size={10} />
+          </a>
+        </div>
+      )}
 
       {/* Flagged warning */}
       {clinic.flagged_fields && clinic.flagged_fields.length > 0 && (
@@ -357,6 +444,9 @@ function ClinicCard({
           </span>
         </div>
       )}
+
+      {/* Expandable "Sve detalje" — full profile dump */}
+      <DetailsBlock clinic={clinic} />
 
       {/* DM draft (expandable) */}
       {clinic.dm_draft && (
@@ -399,5 +489,349 @@ function ClinicCard({
         </div>
       )}
     </div>
+  );
+}
+
+// ─── DetailsBlock ──────────────────────────────────────────────────
+// Collapsible "Sve detalje" section that dumps every populated field
+// we know about the clinic + owner. Grouped by category (Klinika /
+// Vlasnik / Financije / Marketing / Premium signali / Funnel gaps /
+// Pain signali) so Leonardo can scan to whatever he cares about.
+// Sections with zero populated fields are hidden entirely so the
+// card doesn't show 30 empty rows on a low-quality profile.
+
+function DetailsBlock({ clinic: c }: { clinic: OwnerRadarClinic }) {
+  const [open, setOpen] = useState(false);
+
+  // Build sections lazily so we can hide empty ones
+  const clinicRows = nonEmptyRows([
+    ["Pravni naziv", c.legal_name],
+    ["OIB", c.oib],
+    ["Adresa", c.address],
+    ["Kvart / regija", c.district],
+    ["Godina osnivanja", c.founded_year],
+    ["Broj lokacija", c.locations_count > 1 ? c.locations_count : null],
+    ["NKD šifra", c.nkd],
+    ["Tip vlasništva", translateOwnership(c.ownership_type)],
+    ["ADG portfelj", c.adg_affiliation ? "DA — disqualifier" : null],
+  ]);
+
+  const ownerRows = nonEmptyRows([
+    ["Dob (procjena)", c.owner_age],
+    ["Specijalnost", c.owner_specialty],
+    ["Obrazovanje", c.owner_education],
+    ["Godine iskustva", c.owner_years_experience],
+    ["Titule", c.owner_titles.length > 0 ? c.owner_titles.join(", ") : null],
+    ["Drugi vlasnici", c.co_owners.length > 0 ? c.co_owners.join(", ") : null],
+    ["Obiteljska tradicija", c.family_tradition ? "DA" : null],
+    ["Čime se ponosi", c.owner_proud_of],
+    ["Medijska prisutnost", translateMedia(c.media_presence)],
+    [
+      "Public figure score",
+      c.public_figure_score ? `${c.public_figure_score}/10` : null,
+    ],
+    [
+      "Gatekeeper težina",
+      c.gatekeeper_difficulty ? `${c.gatekeeper_difficulty}/10` : null,
+    ],
+  ]);
+
+  const financeRows = nonEmptyRows([
+    [
+      "Procijenjeni prihod",
+      c.revenue_estimate_eur
+        ? `€${c.revenue_estimate_eur.toLocaleString("hr-HR")}`
+        : null,
+    ],
+    ["Izvor procjene", c.revenue_source],
+    ["Broj zaposlenih", c.employee_count],
+    ["Broj doktora", c.doctor_count],
+    ["Broj ordinacija", c.rooms_count],
+    ["Kreditni rejting", c.credit_rating],
+    [
+      "Procijenjena dobit",
+      c.profit_estimate_eur
+        ? `€${c.profit_estimate_eur.toLocaleString("hr-HR")}`
+        : null,
+    ],
+    ["Trend rasta", c.growth_trend],
+    ["Revenue tier", c.revenue_tier],
+    [
+      "Vrijednost računa /god",
+      c.estimated_account_value_eur
+        ? `€${c.estimated_account_value_eur.toLocaleString("hr-HR")}`
+        : null,
+    ],
+  ]);
+
+  const premiumRows = nonEmptyRows([
+    ["Straumann certifikat", c.premium_signals.straumann ? "DA" : null],
+    ["Nobel Biocare", c.premium_signals.nobel_biocare ? "DA" : null],
+    ["Invisalign status", c.premium_signals.invisalign ? "DA" : null],
+    ["Višejezična web", c.premium_signals.multilingual_web ? "DA" : null],
+    ["Engleska verzija", c.premium_signals.english_version ? "DA" : null],
+    ["Dental turizam", c.premium_signals.dental_tourism ? "DA" : null],
+    [
+      "Google rating",
+      c.premium_signals.google_rating
+        ? `${c.premium_signals.google_rating} ⭐ (${c.premium_signals.review_count ?? "?"} recenzija)`
+        : null,
+    ],
+    ["Studije slučaja", c.premium_signals.case_studies ? "DA" : null],
+    ["Blog aktivan", c.premium_signals.blog_active ? "DA" : null],
+    ["Video / dokumentarac", c.premium_signals.video_documentary ? "DA" : null],
+    [
+      "Nagrade",
+      c.premium_signals.awards && c.premium_signals.awards.length > 0
+        ? c.premium_signals.awards.join(", ")
+        : null,
+    ],
+  ]);
+
+  const marketingRows = nonEmptyRows([
+    ["Aktivni Meta oglasi", c.marketing_signals.meta_ads_active ? "DA" : null],
+    [
+      "Meta Ad Library count",
+      c.marketing_signals.meta_ad_library_count ?? null,
+    ],
+    ["Google Ads signali", c.marketing_signals.google_ads ? "DA" : null],
+    [
+      "IG pratitelji (klinika)",
+      c.marketing_signals.ig_followers_clinic ?? null,
+    ],
+    ["IG broj objava", c.marketing_signals.ig_post_count ?? null],
+    ["Ritam objavljivanja", c.marketing_signals.posting_rhythm],
+    [
+      "Kvaliteta sadržaja",
+      c.marketing_signals.content_quality
+        ? `${c.marketing_signals.content_quality}/10`
+        : null,
+    ],
+    ["Aktivna akcija", c.marketing_signals.active_promo],
+    [
+      "Procjena ad spenda /mj",
+      c.marketing_signals.ad_spend_estimate_eur
+        ? `€${c.marketing_signals.ad_spend_estimate_eur.toLocaleString("hr-HR")}`
+        : null,
+    ],
+    [
+      "Marketing zrelost",
+      c.marketing_signals.marketing_maturity
+        ? `${c.marketing_signals.marketing_maturity}/10`
+        : null,
+    ],
+  ]);
+
+  const funnelRows = nonEmptyRows([
+    [
+      "Online booking",
+      c.funnel_gaps.online_booking === false
+        ? "NE — booking gap"
+        : c.funnel_gaps.online_booking
+          ? "DA"
+          : null,
+    ],
+    [
+      "Koraka do bookinga",
+      c.funnel_gaps.booking_friction_steps ?? null,
+    ],
+    [
+      "Kontakt metode",
+      c.funnel_gaps.contact_methods && c.funnel_gaps.contact_methods.length > 0
+        ? c.funnel_gaps.contact_methods.join(", ")
+        : null,
+    ],
+    [
+      "Jasnoća CTA",
+      c.funnel_gaps.cta_clarity ? `${c.funnel_gaps.cta_clarity}/10` : null,
+    ],
+    ["Namjenske landing", c.funnel_gaps.landing_pages ?? null],
+    ["Radno vrijeme", c.funnel_gaps.hours_of_operation],
+    [
+      "After-hours gap (sati)",
+      c.funnel_gaps.after_hours_gap_hours ?? null,
+    ],
+    ["Vikend pokrivenost", c.funnel_gaps.weekend_coverage ? "DA" : null],
+    [
+      "Višejezično javljanje",
+      c.funnel_gaps.multilingual_phone === false
+        ? "NE — intl gap"
+        : c.funnel_gaps.multilingual_phone
+          ? "DA"
+          : null,
+    ],
+    [
+      "Brzina odgovora (sati)",
+      c.funnel_gaps.response_speed_hours ?? null,
+    ],
+    [
+      "Atribucija oglasa",
+      c.funnel_gaps.attribution === false
+        ? "NE — flying blind"
+        : c.funnel_gaps.attribution
+          ? "DA"
+          : null,
+    ],
+    [
+      "Tehnička kvaliteta weba",
+      c.funnel_gaps.web_technical_quality
+        ? `${c.funnel_gaps.web_technical_quality}/10`
+        : null,
+    ],
+  ]);
+
+  const painRows = nonEmptyRows([
+    ["Glavna bol", c.pain_signals.primary_pain],
+    ["Sekundarna bol", c.pain_signals.secondary_pain],
+    ["Recenzije 'ne javljaju se'", c.pain_signals.reviews_no_answer ?? null],
+    ["Recenzije čekanje", c.pain_signals.reviews_wait ?? null],
+    [
+      "Recepcija preopterećena",
+      c.pain_signals.reception_overload ? "DA" : null,
+    ],
+    ["Konkretan dokaz miss callova", c.pain_signals.missed_calls_evidence],
+    [
+      "Strani pacijent gap",
+      c.pain_signals.intl_patient_gap ? "DA" : null,
+    ],
+    [
+      "Citati iz recenzija",
+      c.pain_signals.review_quotes && c.pain_signals.review_quotes.length > 0
+        ? c.pain_signals.review_quotes.slice(0, 2).join(" · ")
+        : null,
+    ],
+  ]);
+
+  // If literally nothing populated beyond what's already in the card,
+  // don't render the toggle — it'd be a useless empty drawer.
+  const hasAnything =
+    clinicRows.length +
+      ownerRows.length +
+      financeRows.length +
+      premiumRows.length +
+      marketingRows.length +
+      funnelRows.length +
+      painRows.length >
+    0;
+  if (!hasAnything) return null;
+
+  return (
+    <div className="mt-3 rounded border border-text-muted/30 bg-bg/40">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between px-3 py-2 text-left text-xs uppercase tracking-wider text-text-muted transition-colors hover:text-text"
+      >
+        <span className="flex items-center gap-1.5">
+          <TrendingUp size={12} />
+          Sve detalje (100 param)
+        </span>
+        {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-text-muted/20 px-3 py-3">
+          {clinicRows.length > 0 && (
+            <Section icon={Building2} title="Klinika">
+              <KvList rows={clinicRows} />
+            </Section>
+          )}
+          {ownerRows.length > 0 && (
+            <Section icon={UserIcon} title="Vlasnik">
+              <KvList rows={ownerRows} />
+            </Section>
+          )}
+          {financeRows.length > 0 && (
+            <Section icon={TrendingUp} title="Financije i veličina">
+              <KvList rows={financeRows} />
+            </Section>
+          )}
+          {premiumRows.length > 0 && (
+            <Section icon={Star} title="Premium signali">
+              <KvList rows={premiumRows} />
+            </Section>
+          )}
+          {marketingRows.length > 0 && (
+            <Section icon={Sparkles} title="Marketing zrelost">
+              <KvList rows={marketingRows} />
+            </Section>
+          )}
+          {funnelRows.length > 0 && (
+            <Section icon={AlertTriangle} title="Funnel gapovi">
+              <KvList rows={funnelRows} />
+            </Section>
+          )}
+          {painRows.length > 0 && (
+            <Section icon={AlertTriangle} title="Potvrđena bol">
+              <KvList rows={painRows} />
+            </Section>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Helpers for DetailsBlock
+type Row = [string, string | number | null | undefined];
+
+function nonEmptyRows(rows: Row[]): Row[] {
+  return rows.filter(
+    ([, v]) => v !== null && v !== undefined && v !== "" && v !== 0,
+  );
+}
+
+function translateOwnership(o: string | null): string | null {
+  if (!o) return null;
+  return (
+    {
+      solo: "Solo",
+      family: "Obiteljska",
+      group: "Grupa",
+      corporate: "Korporativno",
+    }[o] ?? o
+  );
+}
+
+function translateMedia(m: string | null): string | null {
+  if (!m) return null;
+  return (
+    {
+      none: "Nema",
+      sporadic: "Sporadično",
+      frequent: "Često u medijima",
+      star: "Medijska zvijezda",
+    }[m] ?? m
+  );
+}
+
+function Section({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-text-muted">
+        <Icon size={11} className="text-amber-300/80" />
+        {title}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function KvList({ rows }: { rows: Row[] }) {
+  return (
+    <dl className="grid grid-cols-1 gap-x-3 gap-y-1 text-xs sm:grid-cols-2">
+      {rows.map(([k, v], i) => (
+        <div key={i} className="flex items-baseline gap-2">
+          <dt className="shrink-0 text-text-muted">{k}:</dt>
+          <dd className="min-w-0 break-words text-text">{String(v)}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
