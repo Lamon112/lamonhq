@@ -46,6 +46,7 @@ import { ScriptLabPanel } from "./rooms/ScriptLabPanel";
 import { CoachLabPanel } from "./rooms/CoachLabPanel";
 import { ClinicCallerPanel } from "./rooms/ClinicCallerPanel";
 import { LinkedInLabPanel } from "./rooms/LinkedInLabPanel";
+import { OwnerRadarPanel } from "./rooms/OwnerRadarPanel";
 import type { InboundMessage } from "@/app/actions/inbound";
 
 export interface RoomData {
@@ -216,6 +217,8 @@ function RoomBody({
       return <ClinicCallerPanel />;
     case "linkedin_lab":
       return <LinkedInLabPanel />;
+    case "owner_radar":
+      return <OwnerRadarPanel />;
     case "strateg":
       return <StrategPanel initialInbound={data.inbound} />;
     case "brand_pulse":

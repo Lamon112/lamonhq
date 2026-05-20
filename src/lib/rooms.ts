@@ -22,6 +22,7 @@ import {
   BookOpen,
   PhoneCall,
   AtSign,
+  Radar,
 } from "lucide-react";
 
 export type FloorId = "operations" | "intelligence" | "revenue";
@@ -48,7 +49,8 @@ export type RoomId =
   | "script_lab"
   | "coach_lab"
   | "clinic_caller"
-  | "linkedin_lab";
+  | "linkedin_lab"
+  | "owner_radar";
 
 export interface Room {
   id: RoomId;
@@ -333,6 +335,28 @@ const linkedinLab: Room = {
   floor: "operations",
 };
 
+/*
+ * Owner Radar — daily 5-clinic batch for premium IG DM outreach.
+ * Sister system to Holmes: while Holmes does on-demand deep dossier
+ * with multi-channel drafts, Owner Radar runs every morning at 06:00,
+ * enriches a clinic queue against a 100-parameter framework, scores
+ * each clinic (value × reachability × pain / 10), and delivers 10
+ * cards/day (5 new + 5 rotated unworked) for Leo to send IG DM
+ * manually. Notion + Jarvis push on batch ready.
+ *
+ * Lives on Intelligence Bay floor next to Holmes — both are
+ * research/intelligence functions feeding the outreach surface.
+ */
+const ownerRadar: Room = {
+  id: "owner_radar",
+  name: "Owner Radar",
+  tagline:
+    "Daily 5 vlasnika klinika · 100-param profil · composite score · gotov IG DM",
+  icon: Radar,
+  emoji: "🛰",
+  floor: "intelligence",
+};
+
 const auditLab: Room = {
   id: "audit",
   name: "Audit Lab",
@@ -360,6 +384,7 @@ export const FLOORS: Floor[] = [
     rooms: [
       leadScorer,
       holmes,
+      ownerRadar,
       auditLab,
       nicheHunter,
       scriptLab,
