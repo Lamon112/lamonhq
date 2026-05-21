@@ -37,15 +37,19 @@ export async function GET() {
     );
   }
 
-  // 1. Find today's batch row (single row per date by table unique
-  //    constraint). If absent, return empty so UI shows pending state.
-  const today = new Date().toISOString().slice(0, 10);
+  // Find the MOST RECENT batch row (not strictly today's). Leonardo
+  // opens the room expecting to see his latest candidates regardless of
+  // whether the 06:00 cron has produced a fresh batch yet — seeing
+  // yesterday's 4 clinics beats an empty "pending" screen. The UI labels
+  // the batch with its actual date + flags when it's not from today.
+  const todayStr = new Date().toISOString().slice(0, 10);
   const { data: batch, error: batchErr } = await supabase
     .from("owner_radar_batches")
     .select(
       "id, batch_date, new_count, rotated_count, primary_city, status, clinic_ids",
     )
-    .eq("batch_date", today)
+    .order("batch_date", { ascending: false })
+    .limit(1)
     .maybeSingle();
 
   if (batchErr) {
@@ -55,13 +59,14 @@ export async function GET() {
     );
   }
   if (!batch) {
-    return NextResponse.json({ ok: true, batch: null, clinics: [] });
+    return NextResponse.json({ ok: true, batch: null, clinics: [], isToday: false });
   }
 
   const b = batch as BatchPayload;
+  const isToday = b.batch_date === todayStr;
   const ids = b.clinic_ids ?? [];
   if (ids.length === 0) {
-    return NextResponse.json({ ok: true, batch: b, clinics: [] });
+    return NextResponse.json({ ok: true, batch: b, clinics: [], isToday });
   }
 
   // 2. Hydrate the clinic rows. Keep the order from clinic_ids since
@@ -90,5 +95,6 @@ export async function GET() {
     ok: true,
     batch: b,
     clinics: ordered,
+    isToday,
   });
 }

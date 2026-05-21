@@ -47,6 +47,7 @@ interface TodayPayload {
     status: string;
   } | null;
   clinics: OwnerRadarClinic[];
+  isToday: boolean;
 }
 
 export function OwnerRadarPanel() {
@@ -63,7 +64,7 @@ export function OwnerRadarPanel() {
       setToday(todayRes ?? null);
     } catch {
       setBatches([]);
-      setToday({ ok: false, batch: null, clinics: [] });
+      setToday({ ok: false, batch: null, clinics: [], isToday: false });
     }
   }
 
@@ -92,15 +93,18 @@ export function OwnerRadarPanel() {
         </div>
       </div>
 
-      {/* ── Today's batch summary ────────────────────────────── */}
+      {/* ── Latest batch summary ─────────────────────────────── */}
       <div className="rounded-lg border border-text-muted/30 bg-bg-card/40 p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-2">
           <Clock size={16} className="text-text-muted" />
           <span className="text-sm font-semibold text-text">
-            Današnji batch
+            {today?.isToday ? "Današnji batch" : "Zadnji batch"}
           </span>
           {today?.batch && (
             <>
+              <span className="font-mono text-xs text-text-muted">
+                {today.batch.batch_date}
+              </span>
               <span className="text-text-muted">·</span>
               <span className="text-sm text-emerald-300">
                 ✓ {today.batch.new_count} novih + {today.batch.rotated_count}{" "}
@@ -118,7 +122,13 @@ export function OwnerRadarPanel() {
           <div className="mt-2 text-sm text-text-muted">Učitavam…</div>
         ) : !todayHasBatch ? (
           <div className="mt-2 text-sm text-amber-200">
-            ⏳ Batch još nije pripremljen. Cron pokreće u 06:00 Zagreb.
+            ⏳ Još nema nijednog batcha. Cron pokreće u 06:00 Zagreb, ili
+            pokreni ručno preko run-batch.
+          </div>
+        ) : !today.isToday ? (
+          <div className="mt-2 text-xs text-text-muted">
+            Novi batch stiže danas u 06:00 (cron). Ovo su zadnji
+            pripremljeni kandidati.
           </div>
         ) : null}
       </div>
