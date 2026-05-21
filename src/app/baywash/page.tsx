@@ -1,24 +1,24 @@
 /**
  * Baywash — Premium Auto Detailing Studio · Viškovo, Rijeka
  *
- * Surprise client microsite for Max (Baywash vlasnik) ahead of Mon 2026-05-18.
+ * PREMIUM v3 (2026-05-21): Max wants Baywash repositioned as a 100%
+ * premium, high-ticket brand. Inverted the brand from white/black/yellow
+ * to a black-and-gold luxury aesthetic (Lamon Black/Gold), elevated copy
+ * to high-ticket framing (invited clients only, ceramic/PPF lead,
+ * "od €2.500"), kept every interactive component + the verified facts.
  *
- * BRAND ARCHETYPE (locked):
- * - Colors: white background, black text, yellow (#FACC15) accent ONLY.
- * - Voice: anti-status premium leader. Technical, anti-hype.
- *   Drawing directly on Maxov dialog: "Mi ne peremo auto. Mi gradimo
- *   sustav koji štiti auto sljedećih 3 do 5 godina."
+ * BRAND ARCHETYPE (premium, locked v3):
+ * - Colors: near-black background (#0a0a0b), warm cream text (#f3ede0),
+ *   gold accent (#d4af37 / amber gradients). No pure white surfaces.
+ * - Voice: anti-status premium leader. Technical, anti-hype, loyalty-led.
+ *   "Mi ne peremo auto. Gradimo sustav koji štiti auto 3 do 5 godina."
+ * - Positioning: zanat + ekskluzivnost. Not volume — selection.
  *
- * V2 — WOW PASS:
- * - PaintCursor: yellow droplet trail follows cursor (desktop only)
- * - Counter: stats animate from 0 on scroll into view
- * - Reveal: scroll-triggered fade+slide-up on every section
- * - BeforeAfterSlider: interactive drag-to-wipe paint correction reveal
- * - ValueCalculator: residual value calc, sliders + animated benefit number
- * - Yellow underline accents: CSS-animated draw-in via .accent-underline
+ * Components reused unchanged: PaintCursor, Counter, Reveal,
+ * BeforeAfterSlider, ValueCalculator, HeroMedia (carries the Baywash
+ * brand song audio element).
  *
- * Primary CTA: phone (Max preferira osobni poziv, ne Calendly).
- * Every CTA tel:+385... link = one-tap call on mobile.
+ * Primary CTA: phone (Max preferira osobni poziv). tel: deep links.
  */
 
 import Link from "next/link";
@@ -90,38 +90,41 @@ const PROCESS_STAGES = [
 
 const PACKAGES = [
   {
-    name: "Quick Refresh",
-    tagline: "Održavanje između punih tretmana",
+    name: "Signature Ceramic",
+    tagline: "3–5 godina graphene zaštite",
+    priceFrom: "od €2.500",
     bullets: [
-      "Vanjsko + brzo interior",
-      "Foam pranje + iron remover",
-      "Dressing + headliner spray",
-      "2–3 sata",
+      "Stage 4 correction (savršen baseline)",
+      "Artdeshine NGC+ Graphene premium sloj",
+      "Full interior premium + leather impregnation",
+      "2–4 dana posvećenog rada",
     ],
-    forWho: "Za postojeće klijente i sezonsku njegu",
-  },
-  {
-    name: "Premium Detail",
-    tagline: "Kompletna transformacija auta",
-    bullets: [
-      "Stage 2–3 paint correction",
-      "Ceramic coating osnovni",
-      "Interior deep clean + leather conditioning",
-      "1–2 dana",
-    ],
-    forWho: "Za nove premium klijente — lak “kao iz salona”",
+    forWho: "Za vlasnike koji ulažu u dugoročnu vrijednost auta",
     featured: true,
   },
   {
-    name: "Custom Ceramic / PPF",
-    tagline: "3–5 godina zaštite",
+    name: "PPF Armour",
+    tagline: "Nevidljivi oklop za lak",
+    priceFrom: "na upit",
     bullets: [
-      "Stage 4 correction (savršen baseline)",
-      "Artdeshine NGC+ Graphene ili PPF film",
-      "Full interior premium",
-      "2–4 dana",
+      "Self-healing PPF film, precizno krojen",
+      "Stage 4 correction prije aplikacije",
+      "Zaštita od kamenčića, ogrebotina, kemikalija",
+      "Najviša razina zaštite koju nudimo",
     ],
-    forWho: "Za dugoročno ulaganje u vrijednost auta",
+    forWho: "Za supersportske i kolekcionarske automobile",
+  },
+  {
+    name: "Maintenance Club",
+    tagline: "Održavanje za uvedene klijente",
+    priceFrom: "članski",
+    bullets: [
+      "Sezonska njega laka i interijera",
+      "Prioritetni termini",
+      "Refresh graphene topa coata",
+      "Samo za postojeće Signature/PPF klijente",
+    ],
+    forWho: "Da auto ostane na razini iz prvog dana",
   },
 ];
 
@@ -155,7 +158,6 @@ const EQUIPMENT = [
   { name: "Steam injection", note: "Interior deep" },
 ];
 
-// Stats use Counter — animated on scroll
 const STATS: Array<{
   target: number;
   decimals?: 0 | 1 | 2;
@@ -168,14 +170,16 @@ const STATS: Array<{
   { target: 5, suffix: "+", label: "Zemalja klijenata" },
 ];
 
-/** Yellow accent underline — draws in on view via CSS keyframe. */
-function YellowAccent({ children }: { children: React.ReactNode }) {
+/** Gold accent underline — draws in on view via CSS keyframe. */
+function GoldAccent({ children }: { children: React.ReactNode }) {
   return (
     <span className="relative inline-block">
-      <span className="relative z-10">{children}</span>
+      <span className="relative z-10 bg-gradient-to-r from-[#e8c874] via-[#d4af37] to-[#b8902f] bg-clip-text text-transparent">
+        {children}
+      </span>
       <span
         aria-hidden="true"
-        className="accent-underline absolute inset-x-0 bottom-1 z-0 h-3 origin-left bg-yellow-300/70 sm:h-4"
+        className="accent-underline absolute inset-x-0 bottom-1 z-0 h-3 origin-left bg-[#d4af37]/30 sm:h-4"
       />
     </span>
   );
@@ -183,40 +187,40 @@ function YellowAccent({ children }: { children: React.ReactNode }) {
 
 function Header() {
   return (
-    <header className="sticky top-0 z-50 border-b border-black/5 bg-white/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-white/8 bg-black/70 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <Link
           href="/baywash"
-          className="flex items-baseline gap-1.5 text-black"
+          className="flex items-baseline gap-1.5 text-[#f3ede0]"
           aria-label="Baywash — početna"
         >
           <span className="text-xl font-black tracking-tight sm:text-2xl">
             BAYWASH
           </span>
-          <span className="hidden text-xs font-medium text-neutral-500 sm:inline">
-            Premium Detailing
+          <span className="hidden text-xs font-medium tracking-[0.25em] text-[#d4af37] sm:inline">
+            PREMIUM
           </span>
         </Link>
-        <nav className="hidden items-center gap-7 text-sm font-medium text-neutral-700 md:flex">
-          <a href="#proces" className="transition hover:text-black">
+        <nav className="hidden items-center gap-7 text-sm font-medium text-neutral-400 md:flex">
+          <a href="#proces" className="transition hover:text-[#f3ede0]">
             Proces
           </a>
-          <a href="#tretmani" className="transition hover:text-black">
+          <a href="#tretmani" className="transition hover:text-[#f3ede0]">
             Tretmani
           </a>
-          <a href="#kalkulator" className="transition hover:text-black">
+          <a href="#kalkulator" className="transition hover:text-[#f3ede0]">
             Kalkulator
           </a>
-          <a href="#vlasnik" className="transition hover:text-black">
-            Vlasnik
+          <a href="#vlasnik" className="transition hover:text-[#f3ede0]">
+            Voditelj
           </a>
-          <a href="#kontakt" className="transition hover:text-black">
+          <a href="#kontakt" className="transition hover:text-[#f3ede0]">
             Kontakt
           </a>
         </nav>
         <a
           href={`tel:${PHONE_PRIMARY_TEL}`}
-          className="inline-flex items-center gap-2 rounded-full bg-yellow-400 px-4 py-2 text-sm font-semibold text-black transition hover:bg-yellow-300 sm:px-5"
+          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#e8c874] to-[#c9a24b] px-4 py-2 text-sm font-semibold text-black transition hover:brightness-110 sm:px-5"
         >
           <Phone className="h-4 w-4" />
           <span className="hidden sm:inline">{PHONE_PRIMARY}</span>
@@ -229,18 +233,18 @@ function Header() {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden bg-white">
-      {/* Ambient yellow gradient mesh for depth */}
+    <section className="relative overflow-hidden bg-[#0a0a0b]">
+      {/* Ambient gold gradient mesh for depth */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-32 top-0 h-[500px] w-[500px] rounded-full bg-yellow-300/15 blur-3xl"
+        className="pointer-events-none absolute -right-32 top-0 h-[500px] w-[500px] rounded-full bg-[#d4af37]/10 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-20 bottom-0 h-[400px] w-[400px] rounded-full bg-yellow-200/20 blur-3xl"
+        className="pointer-events-none absolute -left-20 bottom-0 h-[400px] w-[400px] rounded-full bg-[#b8902f]/10 blur-3xl"
       />
 
-      {/* Floating yellow paint droplets — subtle, premium ambient motion */}
+      {/* Floating gold paint droplets — subtle premium ambient motion */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -264,9 +268,9 @@ function Hero() {
               animationDelay: d.delay,
               animationDuration: d.duration,
               background:
-                "radial-gradient(circle at 30% 30%, #fde047, #facc15 50%, #eab308 100%)",
+                "radial-gradient(circle at 30% 30%, #f0d98c, #d4af37 50%, #a37e25 100%)",
               borderRadius: "50% 50% 45% 45%",
-              boxShadow: "0 0 8px rgba(250, 204, 21, 0.4)",
+              boxShadow: "0 0 8px rgba(212, 175, 55, 0.4)",
             }}
           />
         ))}
@@ -274,15 +278,15 @@ function Hero() {
 
       <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-32">
         <Reveal className="flex flex-col justify-center">
-          <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-yellow-300/60 bg-yellow-50 px-3 py-1 text-xs font-medium uppercase tracking-wider text-neutral-700">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-yellow-400" />
+          <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/8 px-3 py-1 text-xs font-medium uppercase tracking-wider text-[#d4af37]">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#d4af37]" />
             Premium Auto Detailing · Viškovo, Rijeka
           </span>
-          <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-black sm:text-5xl lg:text-6xl">
+          <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-[#f3ede0] sm:text-5xl lg:text-6xl">
             Tvoj auto zaslužuje{" "}
-            <YellowAccent>47 koraka.</YellowAccent>
+            <GoldAccent>47 koraka.</GoldAccent>
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-neutral-400 sm:text-lg">
             Studio koji klijenti voze 5.000 km da bi došli do njega. Stage 4
             paint correction + Artdeshine NGC+ graphene — jedinstveno na Jadranu.
             Mi ne peremo auto. Gradimo sustav koji ga štiti sljedećih 3 do 5
@@ -291,98 +295,90 @@ function Hero() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
               href={`tel:${PHONE_PRIMARY_TEL}`}
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-black px-7 py-4 text-base font-semibold text-white transition hover:bg-neutral-800"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#e8c874] to-[#c9a24b] px-7 py-4 text-base font-semibold text-black transition hover:brightness-110"
             >
-              <Phone className="h-5 w-5 text-yellow-400 transition group-hover:scale-110" />
+              <Phone className="h-5 w-5 transition group-hover:scale-110" />
               Pozovi Maxa · {PHONE_PRIMARY}
             </a>
             <a
               href="#tretmani"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-black/15 px-6 py-4 text-base font-medium text-black transition hover:border-black/30 hover:bg-neutral-50"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-4 text-base font-medium text-[#f3ede0] transition hover:border-[#d4af37]/50 hover:bg-white/5"
             >
               Vidi tretmane
               <ArrowRight className="h-4 w-4" />
             </a>
           </div>
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-neutral-600">
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-neutral-400">
             <div className="flex items-center gap-1.5">
               <div className="flex">
                 {[...Array(5)].map((_, i) => (
                   <Star
                     key={i}
-                    className="h-4 w-4 fill-yellow-400 text-yellow-400"
+                    className="h-4 w-4 fill-[#d4af37] text-[#d4af37]"
                   />
                 ))}
               </div>
-              <span className="font-medium text-black">4,9</span>
+              <span className="font-medium text-[#f3ede0]">4,9</span>
               <span>· 219 recenzija</span>
             </div>
-            <div className="h-4 w-px bg-neutral-300" />
+            <div className="h-4 w-px bg-white/15" />
             <div>Klijenti iz Dubaija, Saudijske Arabije, Italije</div>
           </div>
         </Reveal>
 
         {/* Hero visual — REAL Baywash detailing video loop + animated 47 overlay */}
         <Reveal delay={0.15}>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-neutral-900">
-            {/* Real Baywash workshop video — autoplay loop, muted, mobile-friendly */}
-            {/* HeroMedia handles fallback bg + video w/ forced JS play() +
-                Baywash song audio element + tap-to-play sound button. */}
+          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-[#d4af37]/20 bg-neutral-900">
             <HeroMedia />
-            {/* Dark gradient overlay so the white "47" pops */}
             <div
               aria-hidden="true"
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.3) 35%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.9) 100%)",
+                  "linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.3) 35%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.92) 100%)",
               }}
             />
-            {/* Yellow warm overlay accent */}
             <div
               aria-hidden="true"
               className="absolute inset-0 mix-blend-overlay"
               style={{
                 background:
-                  "radial-gradient(ellipse at 30% 20%, rgba(250,204,21,0.3) 0%, transparent 55%)",
+                  "radial-gradient(ellipse at 30% 20%, rgba(212,175,55,0.3) 0%, transparent 55%)",
               }}
             />
-            {/* "47" centerpiece + pulsing yellow glow ring */}
+            {/* "47" centerpiece + pulsing gold glow ring */}
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="relative h-3/4 w-3/4">
-                <div className="hero-ring absolute inset-0 rounded-full bg-gradient-to-br from-yellow-300 to-yellow-500 opacity-50 blur-3xl" />
+                <div className="hero-ring absolute inset-0 rounded-full bg-gradient-to-br from-[#e8c874] to-[#a37e25] opacity-50 blur-3xl" />
                 <div className="relative flex h-full w-full items-center justify-center text-center">
                   <div>
-                    <div className="text-7xl font-black tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)] sm:text-8xl">
+                    <div className="text-7xl font-black tracking-tight text-[#f3ede0] drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)] sm:text-8xl">
                       <Counter target={47} durationMs={1800} />
                     </div>
-                    <div className="mt-2 text-sm font-medium uppercase tracking-widest text-yellow-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+                    <div className="mt-2 text-sm font-medium uppercase tracking-widest text-[#d4af37] drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
                       koraka po autu
                     </div>
-                    {/* Shimmer line under the number */}
-                    <div className="mx-auto mt-4 h-0.5 w-16 overflow-hidden bg-white/20">
-                      <div className="hero-shimmer h-full w-full bg-gradient-to-r from-transparent via-yellow-300 to-transparent" />
+                    <div className="mx-auto mt-4 h-0.5 w-16 overflow-hidden bg-white/15">
+                      <div className="hero-shimmer h-full w-full bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-            {/* "LIVE" pulsing badge top-left to signal it's a video */}
-            <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur">
+            <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#f3ede0] backdrop-blur">
               <span className="inline-flex h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
               U radionici
             </div>
-            {/* Bottom info badge */}
-            <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white/95 p-4 shadow-lg backdrop-blur">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-neutral-500">
-                <span className="inline-flex h-1.5 w-1.5 animate-pulse rounded-full bg-yellow-500" />
+            <div className="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/10 bg-black/80 p-4 backdrop-blur">
+              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-neutral-400">
+                <span className="inline-flex h-1.5 w-1.5 animate-pulse rounded-full bg-[#d4af37]" />
                 Baywash radionica · Viškovo
               </div>
-              <div className="mt-1 text-sm font-semibold text-black">
+              <div className="mt-1 text-sm font-semibold text-[#f3ede0]">
                 47 koraka · Stage 4 + Artdeshine NGC+ Graphene
               </div>
-              <div className="mt-0.5 text-xs text-neutral-600">
-                Live snimka iz studio-a · uvedeni klijenti samo
+              <div className="mt-0.5 text-xs text-neutral-400">
+                Live snimka iz studija · uvedeni klijenti samo
               </div>
             </div>
           </div>
@@ -394,10 +390,10 @@ function Hero() {
 
 function PullQuote() {
   return (
-    <section className="border-y border-black/5 bg-neutral-50">
+    <section className="border-y border-white/8 bg-[#101012]">
       <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-20">
         <Reveal>
-          <div className="mx-auto mb-6 h-10 w-10 text-yellow-400">
+          <div className="mx-auto mb-6 h-10 w-10 text-[#d4af37]">
             <svg
               viewBox="0 0 24 24"
               fill="currentColor"
@@ -407,15 +403,15 @@ function PullQuote() {
               <path d="M6 17h2.5l1.5-4V8H4v5h2zm9 0h2.5l1.5-4V8h-6v5h2z" />
             </svg>
           </div>
-          <blockquote className="text-2xl font-medium leading-snug text-black sm:text-3xl lg:text-4xl">
+          <blockquote className="text-2xl font-medium leading-snug text-[#f3ede0] sm:text-3xl lg:text-4xl">
             Mi ne peremo auto.
             <br />
-            <span className="text-neutral-700">
+            <span className="text-neutral-400">
               Mi gradimo sustav koji štiti auto sljedećih 3 do 5 godina.
             </span>
           </blockquote>
-          <div className="mt-6 text-sm font-medium uppercase tracking-wider text-neutral-500">
-            — Max, vlasnik Baywasha
+          <div className="mt-6 text-sm font-medium uppercase tracking-wider text-[#d4af37]">
+            — Max, voditelj Baywasha
           </div>
         </Reveal>
       </div>
@@ -425,18 +421,18 @@ function PullQuote() {
 
 function ProcessSection() {
   return (
-    <section id="proces" className="bg-white">
+    <section id="proces" className="bg-[#0a0a0b]">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-yellow-600">
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#d4af37]">
             Proces
           </span>
-          <h2 className="mt-3 text-3xl font-black tracking-tight text-black sm:text-4xl lg:text-5xl">
+          <h2 className="mt-3 text-3xl font-black tracking-tight text-[#f3ede0] sm:text-4xl lg:text-5xl">
             Svaki auto kod nas prolazi
             <br />
-            <YellowAccent>47 koraka.</YellowAccent>
+            <GoldAccent>47 koraka.</GoldAccent>
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-neutral-600 sm:text-lg">
+          <p className="mt-5 text-base leading-relaxed text-neutral-400 sm:text-lg">
             Ne brzo. Ne jeftino. Ne kompromis. Svaki korak ima svrhu, svaki
             alat ima razlog. Evo zašto klijenti dolaze iz cijele Europe.
           </p>
@@ -447,19 +443,19 @@ function ProcessSection() {
             const Icon = stage.icon;
             return (
               <Reveal key={stage.n} delay={i * 0.08}>
-                <div className="relative h-full rounded-3xl border border-black/10 bg-white p-7 transition hover:-translate-y-1 hover:border-yellow-400/60 hover:shadow-xl hover:shadow-yellow-400/10">
+                <div className="relative h-full rounded-3xl border border-white/10 bg-[#121214] p-7 transition hover:-translate-y-1 hover:border-[#d4af37]/50 hover:shadow-xl hover:shadow-[#d4af37]/10">
                   <div className="flex items-start justify-between">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-100 text-yellow-700">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#d4af37]/12 text-[#d4af37]">
                       <Icon className="h-6 w-6" />
                     </div>
-                    <span className="text-xs font-bold uppercase tracking-widest text-neutral-400">
+                    <span className="text-xs font-bold uppercase tracking-widest text-neutral-600">
                       {stage.n}
                     </span>
                   </div>
-                  <h3 className="mt-6 text-xl font-bold tracking-tight text-black">
+                  <h3 className="mt-6 text-xl font-bold tracking-tight text-[#f3ede0]">
                     {stage.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-400">
                     {stage.blurb}
                   </p>
                 </div>
@@ -470,21 +466,21 @@ function ProcessSection() {
           <Reveal delay={PROCESS_STAGES.length * 0.08}>
             <a
               href={`tel:${PHONE_PRIMARY_TEL}`}
-              className="group flex h-full flex-col justify-between rounded-3xl bg-black p-7 text-white transition hover:-translate-y-1 hover:bg-neutral-800 hover:shadow-xl"
+              className="group flex h-full flex-col justify-between rounded-3xl bg-gradient-to-br from-[#1a1710] to-[#0a0a0b] p-7 text-[#f3ede0] ring-1 ring-[#d4af37]/30 transition hover:-translate-y-1 hover:ring-[#d4af37]/60 hover:shadow-xl"
             >
               <div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-400 text-black">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-r from-[#e8c874] to-[#c9a24b] text-black">
                   <Phone className="h-6 w-6" />
                 </div>
                 <h3 className="mt-6 text-xl font-bold tracking-tight">
                   Imaš pitanje o procesu?
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-neutral-300">
+                <p className="mt-3 text-sm leading-relaxed text-neutral-400">
                   Max ti osobno objašnjava što je najbolje za tvoj auto. Bez
                   prodajne priče — direktan razgovor.
                 </p>
               </div>
-              <div className="mt-6 flex items-center justify-between text-yellow-400">
+              <div className="mt-6 flex items-center justify-between text-[#d4af37]">
                 <span className="font-semibold">{PHONE_PRIMARY}</span>
                 <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
               </div>
@@ -498,18 +494,18 @@ function ProcessSection() {
 
 function BeforeAfterSection() {
   return (
-    <section className="bg-neutral-50">
+    <section className="bg-[#101012]">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-yellow-600">
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#d4af37]">
             Stage 4 Reveal
           </span>
-          <h2 className="mt-3 text-3xl font-black tracking-tight text-black sm:text-4xl lg:text-5xl">
+          <h2 className="mt-3 text-3xl font-black tracking-tight text-[#f3ede0] sm:text-4xl lg:text-5xl">
             Pomakni klizač.
             <br />
-            <YellowAccent>Vidi razliku.</YellowAccent>
+            <GoldAccent>Vidi razliku.</GoldAccent>
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-neutral-600 sm:text-lg">
+          <p className="mt-5 text-base leading-relaxed text-neutral-400 sm:text-lg">
             Lijevo — swirl-marks, kontaminacija, dosadna boja. Desno — Stage
             4 paint correction + Artdeshine NGC+ Graphene. Zrcalo umjesto
             laka.
@@ -526,19 +522,19 @@ function BeforeAfterSection() {
 
 function PackagesSection() {
   return (
-    <section id="tretmani" className="bg-white">
+    <section id="tretmani" className="bg-[#0a0a0b]">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-yellow-600">
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#d4af37]">
             Tretmani
           </span>
-          <h2 className="mt-3 text-3xl font-black tracking-tight text-black sm:text-4xl lg:text-5xl">
-            Tri sustava. Jedan pristup.
+          <h2 className="mt-3 text-3xl font-black tracking-tight text-[#f3ede0] sm:text-4xl lg:text-5xl">
+            Tri sustava. Jedan standard.
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-neutral-600 sm:text-lg">
-            Bez fiksnih cijenika. Svaki auto je drugačiji, svaki klijent ima
-            druge ciljeve. Pozovi Maxa — dobit ćeš iskreno mišljenje i jasan
-            quote.
+          <p className="mt-5 text-base leading-relaxed text-neutral-400 sm:text-lg">
+            Baywash radi s ograničenim brojem auta mjesečno — kvaliteta, ne
+            volumen. Bez fiksnih cjenika; svaki auto dobiva svoj plan. Pozovi
+            Maxa za iskreno mišljenje i jasan quote.
           </p>
         </Reveal>
 
@@ -548,38 +544,41 @@ function PackagesSection() {
               <div
                 className={`flex h-full flex-col rounded-3xl border p-7 transition hover:-translate-y-1 hover:shadow-xl ${
                   pkg.featured
-                    ? "border-yellow-400 bg-white shadow-md ring-1 ring-yellow-400/20"
-                    : "border-black/10 bg-white"
+                    ? "border-[#d4af37]/60 bg-gradient-to-br from-[#16130b] to-[#0a0a0b] shadow-md ring-1 ring-[#d4af37]/25"
+                    : "border-white/10 bg-[#121214]"
                 }`}
               >
                 {pkg.featured ? (
-                  <div className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-yellow-400 px-3 py-1 text-xs font-bold uppercase tracking-wider text-black">
+                  <div className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-[#e8c874] to-[#c9a24b] px-3 py-1 text-xs font-bold uppercase tracking-wider text-black">
                     Najtraženiji
                   </div>
                 ) : null}
-                <h3 className="text-2xl font-black tracking-tight text-black">
+                <h3 className="text-2xl font-black tracking-tight text-[#f3ede0]">
                   {pkg.name}
                 </h3>
                 <p className="mt-1.5 text-sm font-medium text-neutral-500">
                   {pkg.tagline}
                 </p>
-                <ul className="mt-6 space-y-3 text-sm text-neutral-700">
+                <div className="mt-4 text-lg font-bold text-[#d4af37]">
+                  {pkg.priceFrom}
+                </div>
+                <ul className="mt-5 space-y-3 text-sm text-neutral-300">
                   {pkg.bullets.map((b) => (
                     <li key={b} className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-400" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d4af37]" />
                       <span>{b}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-6 border-t border-black/5 pt-5 text-xs leading-relaxed text-neutral-500">
+                <div className="mt-6 border-t border-white/8 pt-5 text-xs leading-relaxed text-neutral-500">
                   {pkg.forWho}
                 </div>
                 <a
                   href={`tel:${PHONE_PRIMARY_TEL}`}
                   className={`mt-6 inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition ${
                     pkg.featured
-                      ? "bg-black text-white hover:bg-neutral-800"
-                      : "bg-yellow-400 text-black hover:bg-yellow-300"
+                      ? "bg-gradient-to-r from-[#e8c874] to-[#c9a24b] text-black hover:brightness-110"
+                      : "border border-[#d4af37]/40 text-[#d4af37] hover:bg-[#d4af37]/10"
                   }`}
                 >
                   <Phone className="h-4 w-4" />
@@ -596,29 +595,29 @@ function PackagesSection() {
 
 function VlasnikSection() {
   return (
-    <section id="vlasnik" className="bg-white">
+    <section id="vlasnik" className="bg-[#0a0a0b]">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <Reveal>
-            <span className="text-xs font-semibold uppercase tracking-widest text-yellow-600">
-              Vlasnik
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#d4af37]">
+              Voditelj
             </span>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-black sm:text-4xl lg:text-5xl">
+            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#f3ede0] sm:text-4xl lg:text-5xl">
               Iza svakog
               <br />
               detalja je
               <br />
-              <YellowAccent>Max.</YellowAccent>
+              <GoldAccent>Max.</GoldAccent>
             </h2>
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-neutral-700 sm:text-lg">
+            <div className="mt-6 space-y-4 text-base leading-relaxed text-neutral-300 sm:text-lg">
               <p>
-                Max je vlasnik koji vozi lošiji auto od svog radnika. Novac
+                Max je voditelj koji vozi lošiji auto od svog radnika. Novac
                 vraća u ekipu i opremu, ne u status. Vjeruje da lojalnost
                 gradiš godinama — ne mjesecima.
               </p>
-              <p className="text-neutral-600">
+              <p className="text-neutral-400">
                 Baywash je nastao iz jedne ideje:{" "}
-                <span className="font-semibold text-black">
+                <span className="font-semibold text-[#f3ede0]">
                   tretirati svaki auto kao da je vlastiti.
                 </span>{" "}
                 Bez prečaca, bez kompromisa na materijalu, bez gluposti tipa
@@ -627,9 +626,9 @@ function VlasnikSection() {
             </div>
             <a
               href={`tel:${PHONE_PRIMARY_TEL}`}
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-black px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-neutral-800"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#e8c874] to-[#c9a24b] px-6 py-3.5 text-sm font-semibold text-black transition hover:brightness-110"
             >
-              <Phone className="h-4 w-4 text-yellow-400" />
+              <Phone className="h-4 w-4" />
               Razgovaraj s Maxom · {PHONE_PRIMARY}
             </a>
           </Reveal>
@@ -637,8 +636,8 @@ function VlasnikSection() {
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             {STATS.map((stat, i) => (
               <Reveal key={stat.label} delay={i * 0.1}>
-                <div className="rounded-3xl border border-black/10 bg-neutral-50 p-6 sm:p-8">
-                  <div className="text-4xl font-black tracking-tight text-black sm:text-5xl">
+                <div className="rounded-3xl border border-white/10 bg-[#121214] p-6 sm:p-8">
+                  <div className="text-4xl font-black tracking-tight text-[#f3ede0] sm:text-5xl">
                     <Counter
                       target={stat.target}
                       decimals={stat.decimals}
@@ -660,19 +659,19 @@ function VlasnikSection() {
 
 function InternationalSection() {
   return (
-    <section className="bg-black text-white">
+    <section className="bg-[#101012] text-[#f3ede0]">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <Reveal>
-            <span className="text-xs font-semibold uppercase tracking-widest text-yellow-400">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#d4af37]">
               Klijenti iz svijeta
             </span>
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
               Iz Dubaija. Iz Saudijske Arabije.
               <br />
-              <span className="text-yellow-400">Iz Italije.</span>
+              <span className="text-[#d4af37]">Iz Italije.</span>
             </h2>
-            <p className="mt-6 text-base leading-relaxed text-neutral-300 sm:text-lg">
+            <p className="mt-6 text-base leading-relaxed text-neutral-400 sm:text-lg">
               Putuju 5.000 km da im auto prođe naš sustav. Saudijci slijeću u
               Rijeku samo zbog ovog. Stage 4 + Artdeshine NGC+ graphene — istu
               razinu inače dobivaš samo u Dubaiju ili Münchenu, a kod nas s
@@ -683,7 +682,7 @@ function InternationalSection() {
                 (loc) => (
                   <span
                     key={loc}
-                    className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-neutral-100"
+                    className="inline-flex items-center rounded-full border border-white/12 bg-white/5 px-4 py-1.5 text-neutral-200"
                   >
                     {loc}
                   </span>
@@ -693,7 +692,6 @@ function InternationalSection() {
           </Reveal>
 
           <div className="space-y-3">
-            {/* Hero card — REAL Baywash customer (Ferrari from Max's FB) */}
             <Reveal>
               <div
                 className="group relative aspect-[16/10] overflow-hidden rounded-3xl border border-white/10 bg-neutral-800"
@@ -704,22 +702,21 @@ function InternationalSection() {
                 }}
               >
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                <div className="absolute inset-0 ring-0 ring-yellow-400/0 transition-all duration-300 group-hover:ring-2 group-hover:ring-yellow-400/40" />
-                <div className="absolute right-4 top-4 rounded-full bg-yellow-400 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-black">
+                <div className="absolute inset-0 ring-0 ring-[#d4af37]/0 transition-all duration-300 group-hover:ring-2 group-hover:ring-[#d4af37]/40" />
+                <div className="absolute right-4 top-4 rounded-full bg-gradient-to-r from-[#e8c874] to-[#c9a24b] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-black">
                   Real customer
                 </div>
                 <div className="absolute inset-x-6 bottom-6 flex flex-col justify-end">
-                  <div className="text-xs font-medium uppercase tracking-widest text-yellow-400">
+                  <div className="text-xs font-medium uppercase tracking-widest text-[#d4af37]">
                     🇭🇷 Iz Baywash garaže · Rijeka
                   </div>
-                  <div className="mt-1 text-xl font-bold leading-tight text-white">
+                  <div className="mt-1 text-xl font-bold leading-tight text-[#f3ede0]">
                     Ferrari · cijeli 47-koraka sustav
                   </div>
                 </div>
               </div>
             </Reveal>
 
-            {/* 3 customer-quote cards — country + verbatim quote (no fake stock cars) */}
             {[
               {
                 flag: "🇩🇪",
@@ -738,11 +735,11 @@ function InternationalSection() {
               },
             ].map((item, i) => (
               <Reveal key={i} delay={(i + 1) * 0.08}>
-                <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-neutral-900 to-black p-5 transition hover:border-yellow-400/40">
+                <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#121214] to-[#0a0a0b] p-5 transition hover:border-[#d4af37]/40">
                   <div className="flex items-start gap-4">
                     <div className="text-3xl">{item.flag}</div>
                     <div className="flex-1">
-                      <div className="text-xs font-bold uppercase tracking-widest text-yellow-400">
+                      <div className="text-xs font-bold uppercase tracking-widest text-[#d4af37]">
                         {item.country}
                       </div>
                       <p className="mt-1.5 text-sm leading-relaxed text-neutral-200 sm:text-base">
@@ -762,10 +759,10 @@ function InternationalSection() {
 
 function ReviewsSection() {
   return (
-    <section className="bg-neutral-50">
+    <section className="bg-[#0a0a0b]">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-yellow-600">
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#d4af37]">
             Recenzije
           </span>
           <div className="mt-4 flex items-center justify-center gap-3">
@@ -773,15 +770,15 @@ function ReviewsSection() {
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className="h-7 w-7 fill-yellow-400 text-yellow-400"
+                  className="h-7 w-7 fill-[#d4af37] text-[#d4af37]"
                 />
               ))}
             </div>
-            <span className="text-3xl font-black tracking-tight text-black">
+            <span className="text-3xl font-black tracking-tight text-[#f3ede0]">
               4,9
             </span>
           </div>
-          <h2 className="mt-3 text-2xl font-bold tracking-tight text-black sm:text-3xl">
+          <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#f3ede0] sm:text-3xl">
             <Counter target={219} /> recenzija na Googleu.
             <br />
             Evo nekoliko izabranih.
@@ -791,20 +788,20 @@ function ReviewsSection() {
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {REVIEWS.map((rev, i) => (
             <Reveal key={i} delay={i * 0.1}>
-              <div className="flex h-full flex-col rounded-3xl border border-black/10 bg-white p-7">
+              <div className="flex h-full flex-col rounded-3xl border border-white/10 bg-[#121214] p-7">
                 <div className="flex">
                   {[...Array(5)].map((_, j) => (
                     <Star
                       key={j}
-                      className="h-4 w-4 fill-yellow-400 text-yellow-400"
+                      className="h-4 w-4 fill-[#d4af37] text-[#d4af37]"
                     />
                   ))}
                 </div>
-                <p className="mt-5 grow text-sm leading-relaxed text-neutral-700">
+                <p className="mt-5 grow text-sm leading-relaxed text-neutral-300">
                   &ldquo;{rev.text}&rdquo;
                 </p>
-                <div className="mt-6 border-t border-black/5 pt-5">
-                  <div className="text-sm font-bold text-black">{rev.author}</div>
+                <div className="mt-6 border-t border-white/8 pt-5">
+                  <div className="text-sm font-bold text-[#f3ede0]">{rev.author}</div>
                   <div className="text-xs text-neutral-500">{rev.car}</div>
                 </div>
               </div>
@@ -817,7 +814,7 @@ function ReviewsSection() {
             href={GOOGLE_REVIEWS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-black transition hover:text-yellow-600"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#f3ede0] transition hover:text-[#d4af37]"
           >
             Vidi svih 219 recenzija na Googleu
             <ArrowRight className="h-4 w-4" />
@@ -830,13 +827,13 @@ function ReviewsSection() {
 
 function EquipmentSection() {
   return (
-    <section className="bg-white">
+    <section className="bg-[#101012]">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-yellow-600">
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#d4af37]">
             Oprema
           </span>
-          <h2 className="mt-3 text-3xl font-black tracking-tight text-black sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-black tracking-tight text-[#f3ede0] sm:text-4xl">
             Profesionalna oprema.
             <br />
             <span className="text-neutral-500">Bez kompromisa.</span>
@@ -846,8 +843,8 @@ function EquipmentSection() {
         <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {EQUIPMENT.map((item, i) => (
             <Reveal key={item.name} delay={i * 0.05}>
-              <div className="rounded-2xl border border-black/10 bg-neutral-50 p-5 text-center transition hover:-translate-y-0.5 hover:border-yellow-400 hover:bg-yellow-50">
-                <div className="text-sm font-bold text-black">{item.name}</div>
+              <div className="rounded-2xl border border-white/10 bg-[#0a0a0b] p-5 text-center transition hover:-translate-y-0.5 hover:border-[#d4af37]/50 hover:bg-[#d4af37]/5">
+                <div className="text-sm font-bold text-[#f3ede0]">{item.name}</div>
                 <div className="mt-1 text-xs text-neutral-500">{item.note}</div>
               </div>
             </Reveal>
@@ -860,17 +857,25 @@ function EquipmentSection() {
 
 function ContactSection() {
   return (
-    <section id="kontakt" className="bg-yellow-400">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+    <section
+      id="kontakt"
+      className="relative overflow-hidden bg-gradient-to-br from-[#1a1710] via-[#0a0a0b] to-black"
+    >
+      {/* Gold ambient glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-20 -top-20 h-[400px] w-[400px] rounded-full bg-[#d4af37]/10 blur-3xl"
+      />
+      <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-start">
           <Reveal>
-            <span className="text-xs font-semibold uppercase tracking-widest text-black/70">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#d4af37]">
               Kontakt
             </span>
-            <h2 className="mt-3 text-4xl font-black tracking-tight text-black sm:text-5xl lg:text-6xl">
+            <h2 className="mt-3 text-4xl font-black tracking-tight text-[#f3ede0] sm:text-5xl lg:text-6xl">
               Spreman za 47 koraka?
             </h2>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-black/80 sm:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-neutral-400 sm:text-lg">
               Direktan poziv Maxu — bez forme, bez čekanja. Reci što ti
               treba, dobiješ iskreni quote i termin u najkraćem roku.
             </p>
@@ -878,26 +883,26 @@ function ContactSection() {
             <div className="mt-10 space-y-3">
               <a
                 href={`tel:${PHONE_PRIMARY_TEL}`}
-                className="group flex items-center gap-4 rounded-3xl bg-black px-6 py-5 text-white transition hover:bg-neutral-800"
+                className="group flex items-center gap-4 rounded-3xl bg-gradient-to-r from-[#e8c874] to-[#c9a24b] px-6 py-5 text-black transition hover:brightness-110"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-yellow-400 text-black">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-black/90 text-[#d4af37]">
                   <Phone className="h-6 w-6" />
                 </div>
                 <div className="flex-1">
-                  <div className="text-xs font-medium uppercase tracking-widest text-yellow-400">
-                    Max · Vlasnik
+                  <div className="text-xs font-medium uppercase tracking-widest text-black/70">
+                    Max · Voditelj
                   </div>
                   <div className="text-2xl font-black tracking-tight">
                     {PHONE_PRIMARY}
                   </div>
                 </div>
-                <ArrowRight className="h-5 w-5 text-yellow-400 transition group-hover:translate-x-1" />
+                <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
               </a>
               <a
                 href={`tel:${PHONE_SECONDARY_TEL}`}
-                className="group flex items-center gap-4 rounded-3xl border-2 border-black/15 bg-white px-6 py-5 text-black transition hover:border-black/40"
+                className="group flex items-center gap-4 rounded-3xl border border-white/15 bg-white/5 px-6 py-5 text-[#f3ede0] transition hover:border-[#d4af37]/40"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-black text-yellow-400">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#d4af37]/15 text-[#d4af37]">
                   <Phone className="h-6 w-6" />
                 </div>
                 <div className="flex-1">
@@ -908,49 +913,49 @@ function ContactSection() {
                     {PHONE_SECONDARY}
                   </div>
                 </div>
-                <ArrowRight className="h-5 w-5 text-black/40 transition group-hover:translate-x-1" />
+                <ArrowRight className="h-5 w-5 text-[#d4af37]/60 transition group-hover:translate-x-1" />
               </a>
             </div>
           </Reveal>
 
           <Reveal delay={0.1}>
-            <div className="space-y-6 rounded-3xl bg-white p-7 sm:p-9">
+            <div className="space-y-6 rounded-3xl border border-white/10 bg-[#121214] p-7 sm:p-9">
               <div>
-                <div className="flex items-center gap-3 text-black">
-                  <MapPin className="h-5 w-5 text-yellow-500" />
+                <div className="flex items-center gap-3 text-[#f3ede0]">
+                  <MapPin className="h-5 w-5 text-[#d4af37]" />
                   <div className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
                     Adresa
                   </div>
                 </div>
-                <div className="mt-2 text-base font-semibold text-black">
+                <div className="mt-2 text-base font-semibold text-[#f3ede0]">
                   {ADDRESS}
                 </div>
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-neutral-600 hover:text-black"
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-neutral-400 hover:text-[#d4af37]"
                 >
                   Otvori na Google Maps
                   <ArrowRight className="h-3 w-3" />
                 </a>
               </div>
 
-              <div className="border-t border-black/5 pt-6">
-                <div className="flex items-center gap-3 text-black">
-                  <Clock className="h-5 w-5 text-yellow-500" />
+              <div className="border-t border-white/8 pt-6">
+                <div className="flex items-center gap-3 text-[#f3ede0]">
+                  <Clock className="h-5 w-5 text-[#d4af37]" />
                   <div className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
                     Radno vrijeme
                   </div>
                 </div>
-                <div className="mt-2 space-y-1 text-sm text-neutral-700">
+                <div className="mt-2 space-y-1 text-sm text-neutral-300">
                   {HOURS_LINES.map((line) => (
                     <div key={line}>{line}</div>
                   ))}
                 </div>
               </div>
 
-              <div className="border-t border-black/5 pt-6">
+              <div className="border-t border-white/8 pt-6">
                 <div className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
                   Pratite nas
                 </div>
@@ -959,7 +964,7 @@ function ContactSection() {
                     href={IG_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-medium text-black transition hover:border-black/30 hover:bg-neutral-50"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-[#f3ede0] transition hover:border-[#d4af37]/40 hover:bg-white/5"
                   >
                     Instagram
                   </a>
@@ -967,7 +972,7 @@ function ContactSection() {
                     href={FB_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-medium text-black transition hover:border-black/30 hover:bg-neutral-50"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-[#f3ede0] transition hover:border-[#d4af37]/40 hover:bg-white/5"
                   >
                     Facebook
                   </a>
@@ -983,12 +988,12 @@ function ContactSection() {
 
 function Footer() {
   return (
-    <footer className="bg-black text-white">
+    <footer className="border-t border-white/8 bg-black text-[#f3ede0]">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-baseline gap-2">
           <span className="text-xl font-black tracking-tight">BAYWASH</span>
-          <span className="text-xs font-medium text-neutral-400">
-            Premium Detailing · Viškovo, Rijeka
+          <span className="text-xs font-medium tracking-[0.2em] text-[#d4af37]">
+            PREMIUM DETAILING · VIŠKOVO, RIJEKA
           </span>
         </div>
         <div className="text-xs text-neutral-500">
@@ -1001,14 +1006,11 @@ function Footer() {
 
 export default function BaywashPage() {
   return (
-    <main className="bg-white text-black antialiased">
-      {/* Custom yellow paint-droplet cursor (desktop, motion-allowed only) */}
+    <main className="bg-[#0a0a0b] text-[#f3ede0] antialiased">
+      {/* Custom gold paint-droplet cursor (desktop, motion-allowed only) */}
       <PaintCursor />
 
-      {/* Local CSS for: accent underline draw-in, hero shimmer, ring pulse,
-          floating droplets, and PAGE-LOAD SPARKLE HOOK (replaces paint wipe). */}
       <style>{`
-        /* ────── PAGE LOAD HOOK — multi-point yellow sparkles pop in across viewport ────── */
         @keyframes sparkle-pop {
           0%   { transform: scale(0) rotate(0deg);   opacity: 0; }
           20%  { transform: scale(1.5) rotate(45deg); opacity: 1; }
@@ -1025,9 +1027,8 @@ export default function BaywashPage() {
           transform: scale(0);
           animation: sparkle-pop 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
           will-change: transform, opacity;
-          filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.7));
+          filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.7));
         }
-        /* ────── Existing accent / shimmer / ring / droplet animations ────── */
         @keyframes accent-draw {
           from { transform: scaleX(0); }
           to   { transform: scaleX(1); }
@@ -1073,9 +1074,7 @@ export default function BaywashPage() {
         }
       `}</style>
 
-      {/* PAGE-LOAD SPARKLE HOOK — 9 yellow stars pop in at scattered positions
-          across the viewport in the first 1.5s. Each <SparkleSVG /> is a
-          4-point star with gradient + glow, sequenced via animation-delay. */}
+      {/* PAGE-LOAD SPARKLE HOOK — gold stars pop in across the viewport */}
       {[
         { top: "12%", left: "8%", delay: "0s", size: 36 },
         { top: "22%", left: "78%", delay: "0.12s", size: 28 },
@@ -1102,9 +1101,9 @@ export default function BaywashPage() {
           <svg viewBox="0 0 32 32" fill="none">
             <defs>
               <radialGradient id={`sparkle-grad-${i}`}>
-                <stop offset="0%" stopColor="#fffbe7" />
-                <stop offset="40%" stopColor="#facc15" />
-                <stop offset="100%" stopColor="#eab308" />
+                <stop offset="0%" stopColor="#fff7e0" />
+                <stop offset="40%" stopColor="#d4af37" />
+                <stop offset="100%" stopColor="#a37e25" />
               </radialGradient>
             </defs>
             <path
