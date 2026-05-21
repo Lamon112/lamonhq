@@ -53,12 +53,27 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/api/webhooks") ||
     pathname.startsWith("/api/cron") ||
     pathname.startsWith("/api/inngest") ||
+    // /api/admin/* uses x-backfill-secret header auth instead of session
+    pathname.startsWith("/api/admin") ||
+    // /api/owner-radar/* self-authenticates per route: run-batch +
+    // resolve-ig use x-backfill-secret; batches + today call
+    // auth.getUser() internally and 401 without a session. Bypassing
+    // the middleware login redirect lets the secret-gated routes run.
+    pathname.startsWith("/api/owner-radar") ||
+    // /api/auth/yt-connect is one-time OAuth flow (no session required)
+    pathname.startsWith("/api/auth/yt-connect") ||
     pathname.startsWith("/_next") ||
     pathname === "/favicon.ico" ||
     // Public lead-magnet assets — Telegram bot links here, recipients
     // must access without login. Anything served from /public that we
     // hand out via DM/email belongs in this list.
-    pathname === "/zlatna-knjiga.pdf";
+    pathname === "/zlatna-knjiga.pdf" ||
+    // Legal pages — required public access for Meta App Review
+    // (Privacy Policy + Terms + Data Deletion URLs must be reachable
+    // by Meta crawler without auth).
+    pathname === "/privacy" ||
+    pathname === "/terms" ||
+    pathname === "/data-deletion";
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
