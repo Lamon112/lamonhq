@@ -11,7 +11,7 @@
  * - Colors: near-black background (#0a0a0b), warm cream text (#f3ede0),
  *   gold accent (#d4af37 / amber gradients). No pure white surfaces.
  * - Voice: anti-status premium leader. Technical, anti-hype, loyalty-led.
- *   "Mi ne peremo auto. Gradimo sustav koji štiti auto 3 do 5 godina."
+ *   "Mi ne peremo auto. Gradimo sustav koji štiti auto 7 godina."
  * - Positioning: zanat + ekskluzivnost. Not volume — selection.
  *
  * Components reused unchanged: PaintCursor, Counter, Reveal,
@@ -76,7 +76,7 @@ const PROCESS_STAGES = [
     n: "04",
     title: "Artdeshine NGC+ Graphene",
     blurb:
-      "Sloj koji štiti lak 3 do 5 godina. Hidrofoban, otporan na UV i kemikalije. Jedinstveno na Jadranu — istu zaštitu inače dobivaš samo u Dubaiju ili Münchenu.",
+      "Sloj koji štiti lak 7 godina. Hidrofoban, otporan na UV i kemikalije. Jedinstveno na Jadranu — istu zaštitu inače dobivaš samo u Dubaiju ili Münchenu.",
     icon: Shield,
   },
   {
@@ -91,7 +91,7 @@ const PROCESS_STAGES = [
 const PACKAGES = [
   {
     name: "Signature Ceramic",
-    tagline: "3–5 godina graphene zaštite",
+    tagline: "7 godina graphene zaštite",
     priceFrom: "od €2.500",
     bullets: [
       "Stage 4 correction (savršen baseline)",
@@ -289,7 +289,7 @@ function Hero() {
           <p className="mt-6 max-w-xl text-base leading-relaxed text-neutral-400 sm:text-lg">
             Studio koji klijenti voze 5.000 km da bi došli do njega. Stage 4
             paint correction + Artdeshine NGC+ graphene — jedinstveno na Jadranu.
-            Mi ne peremo auto. Gradimo sustav koji ga štiti sljedećih 3 do 5
+            Mi ne peremo auto. Gradimo sustav koji ga štiti sljedećih 7
             godina.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -407,7 +407,7 @@ function PullQuote() {
             Mi ne peremo auto.
             <br />
             <span className="text-neutral-400">
-              Mi gradimo sustav koji štiti auto sljedećih 3 do 5 godina.
+              Mi gradimo sustav koji štiti auto sljedećih 7 godina.
             </span>
           </blockquote>
           <div className="mt-6 text-sm font-medium uppercase tracking-wider text-[#d4af37]">
