@@ -361,6 +361,29 @@ function ClinicCard({
           </a>
         )}
 
+        {/* Clinic IG (secondary — distinct from owner's personal IG).
+            Shown so Leonardo can see the clinic account even when we
+            haven't found the owner's personal handle yet. */}
+        {clinic.marketing_signals.clinic_ig_handle && (
+          <a
+            href={`https://instagram.com/${clinic.marketing_signals.clinic_ig_handle.replace(/^@/, "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 rounded border border-text-muted/40 bg-bg/40 px-2 py-1 text-text-dim transition-colors hover:border-gold/50 hover:text-text"
+            title="Klinika IG (ne osobni vlasnikov)"
+          >
+            <MessageCircle size={11} />
+            <span>{clinic.marketing_signals.clinic_ig_handle}</span>
+            <span className="text-[10px] text-text-muted">· klinika</span>
+            {clinic.marketing_signals.clinic_ig_followers && (
+              <span className="text-[10px] text-text-muted">
+                {(clinic.marketing_signals.clinic_ig_followers / 1000).toFixed(1)}K
+              </span>
+            )}
+            <ExternalLink size={10} />
+          </a>
+        )}
+
         {clinic.website && (
           <a
             href={clinic.website.startsWith("http") ? clinic.website : `https://${clinic.website}`}

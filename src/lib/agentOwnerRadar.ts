@@ -99,6 +99,11 @@ export interface MarketingSignals {
   active_promo?: string; // §62 e.g. 'Crna petak −20%'
   ad_spend_estimate_eur?: number; // §63
   marketing_maturity?: number; // §64 1-10
+  // Clinic IG account (distinct from owner's PERSONAL IG which lives in
+  // the top-level ig_handle_personal column). The personal handle is the
+  // Owner Radar target; clinic handle is a fallback / context signal.
+  clinic_ig_handle?: string;
+  clinic_ig_followers?: number;
 }
 
 export interface FunnelGaps {
