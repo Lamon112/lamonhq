@@ -22,10 +22,20 @@ import { telegramUserbotPoller } from "@/lib/inngest/functions/telegramUserbotPo
 import { nicheHunterCron } from "@/lib/inngest/functions/nicheHunterCron";
 import { videoIntelImport } from "@/lib/inngest/functions/videoIntelImport";
 import { scriptGenerator } from "@/lib/inngest/functions/scriptGenerator";
+import { igTokenMonitor } from "@/lib/inngest/functions/igTokenMonitor";
+import { igCommentBackfill } from "@/lib/inngest/functions/igCommentBackfill";
+import { ownerRadarCron } from "@/lib/inngest/functions/ownerRadarCron";
 // NOTE: clinicCallerCron (AI Vapi voice) was a misunderstanding of
 // Leonardov 2026-05-14 plan. Real plan = HIRE HUMAN COLD CALLER paid
 // €200/close. The cron + Vapi webhook are kept in repo but NOT registered
 // because they'd waste Inngest slots and we don't have Vapi env anyway.
+
+// Vercel function-level maxDuration. Inngest invokes our serverless
+// function once per step; if any step takes longer than this it times
+// out. Default is 10s (Hobby) / 60s (Pro). We bump to 300s (5 min) to
+// give backfill / long agentResearch / scriptGenerator steps headroom.
+// Vercel Pro plan is required for >60s.
+export const maxDuration = 300;
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
@@ -40,6 +50,9 @@ export const { GET, POST, PUT } = serve({
     nicheHunterCron,
     videoIntelImport,
     scriptGenerator,
+    igTokenMonitor,
+    igCommentBackfill,
+    ownerRadarCron,
   ],
   // Allow long-running steps without Vercel cutting them off — Inngest
   // takes over execution; this route only sends/receives step signals.
