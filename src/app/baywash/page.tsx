@@ -10,7 +10,9 @@
  * BRAND ARCHETYPE (premium, locked v3):
  * - Colors: near-black background (#0a0a0b), warm cream text (#f3ede0),
  *   gold accent (#d4af37 / amber gradients). No pure white surfaces.
- * - Voice: anti-status premium leader. Technical, anti-hype, loyalty-led.
+ * - Voice: successful owner + leader. Technical, anti-hype, premium.
+ *   Max = vlasnik koji je izgradio studio svjetske razine (NE anti-status
+ *   "vozi lošiji auto od radnika" — Leonardo 2026-05-21: disrespektno).
  *   "Mi ne peremo auto. Gradimo sustav koji štiti auto 7 godina."
  * - Positioning: zanat + ekskluzivnost. Not volume — selection.
  *
@@ -212,7 +214,7 @@ function Header() {
             Kalkulator
           </a>
           <a href="#vlasnik" className="transition hover:text-[#f3ede0]">
-            Voditelj
+            Vlasnik
           </a>
           <a href="#kontakt" className="transition hover:text-[#f3ede0]">
             Kontakt
@@ -411,7 +413,7 @@ function PullQuote() {
             </span>
           </blockquote>
           <div className="mt-6 text-sm font-medium uppercase tracking-wider text-[#d4af37]">
-            — Max, voditelj Baywasha
+            — Max, vlasnik Baywasha
           </div>
         </Reveal>
       </div>
@@ -600,7 +602,7 @@ function VlasnikSection() {
         <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <Reveal>
             <span className="text-xs font-semibold uppercase tracking-widest text-[#d4af37]">
-              Voditelj
+              Vlasnik &amp; Lider
             </span>
             <h2 className="mt-3 text-3xl font-black tracking-tight text-[#f3ede0] sm:text-4xl lg:text-5xl">
               Iza svakog
@@ -611,9 +613,9 @@ function VlasnikSection() {
             </h2>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-neutral-300 sm:text-lg">
               <p>
-                Max je voditelj koji vozi lošiji auto od svog radnika. Novac
-                vraća u ekipu i opremu, ne u status. Vjeruje da lojalnost
-                gradiš godinama — ne mjesecima.
+                Max je vlasnik koji je Baywash izgradio od nule do studija po
+                koji klijenti dolaze iz cijelog svijeta. Standard koji je
+                postavio osjeti se u svakom detalju — i u ekipi koju vodi.
               </p>
               <p className="text-neutral-400">
                 Baywash je nastao iz jedne ideje:{" "}
@@ -890,7 +892,7 @@ function ContactSection() {
                 </div>
                 <div className="flex-1">
                   <div className="text-xs font-medium uppercase tracking-widest text-black/70">
-                    Max · Voditelj
+                    Max · Vlasnik
                   </div>
                   <div className="text-2xl font-black tracking-tight">
                     {PHONE_PRIMARY}
