@@ -17,7 +17,7 @@ import {
 export const metadata: Metadata = {
   title: "Plima — premium partner za rast privatnih klinika",
   description:
-    "Vanjski tim za rast (operativa + marketing + brend + odnosi s javnošću) za privatne klinike u Hrvatskoj. Riva AI asistentica + skripte + brendiranje + marketing + PR. Od €797 mjesečno.",
+    "AI recepcionarka koja ne propušta nijednog pacijenta — hvata propuštene i izvanradne pozive i pretvara ih u rezervacije. Od €500 mjesečno. Skalira do potpune mehanike rasta klinike (svi kanali, reaktivacija, AI gatekeeper, brend).",
   // Explicit icons override — Next.js auto-icon convention was getting
   // shadowed by root src/app/favicon.ico. Force the Plima wave SVG by URL.
   icons: {
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Plima — premium partner za rast privatnih klinika",
     description:
-      "Zamjena za 5 zaposlenika za €1.497 mjesečno. Riva AI 24 sata dnevno + brend + marketing + PR.",
+      "Ne propusti nijednog pacijenta. AI recepcionarka od €500/mj — hvata propuštene i izvanradne pozive. Skalira do potpunog partnera za rast.",
     type: "website",
     locale: "hr_HR",
     images: [{ url: "/plima/intro-poster.svg", width: 1920, height: 1080 }],
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Plima — premium partner za rast privatnih klinika",
     description:
-      "Zamjena za 5 zaposlenika za €1.497 mjesečno. Riva AI 24 sata dnevno.",
+      "Ne propusti nijednog pacijenta. AI recepcionarka od €500/mj. Skalira do potpunog partnera za rast.",
     images: ["/plima/intro-poster.svg"],
   },
 };
@@ -60,7 +60,7 @@ const PILLARS = [
     icon: PhoneCall,
     accent: "cyan",
     bullets: [
-      "Diže telefon 24/7 (paketi Voice i Premium)",
+      "Hvata propuštene i izvanradne pozive (AI Recepcionarka) → diže svaki poziv 0–24 (Front Desk i Plima)",
       "Odgovara na poruke (DM, WhatsApp, Instagram, e-mail) — svi paketi",
       "Hrvatski, engleski, njemački, talijanski · rezervacije + podsjetnici · eskalacija na živu osobu",
     ],
@@ -134,26 +134,29 @@ interface TierFeature {
 }
 
 const TIER_MATRIX: TierFeature[] = [
-  { label: "Riva — pisana (DM, WhatsApp, Instagram, e-mail)", values: [true, true, true] },
-  { label: "Riva — glasovna (telefon)", values: [false, true, true] },
-  { label: "Riva — kloniran glas po želji klinike", values: [false, false, true] },
+  { label: "Hvata propuštene + izvanradne pozive", values: [true, true, true] },
+  { label: "Diže SVAKI poziv 0–24 (glasovno)", values: [false, true, true] },
+  { label: "Zakazivanje termina u kalendar", values: [true, true, true] },
+  { label: "SMS/WhatsApp potvrda termina", values: [true, true, true] },
+  { label: "Riva — pisana (DM, WhatsApp, e-mail, web chat)", values: [false, true, true] },
   { label: "Integracija s rezervacijskim sustavom", values: [true, true, true] },
-  { label: "Podrška za više lokacija", values: [false, false, true] },
-  { label: "24/7 nadzor + dedicirana WhatsApp grupa", values: [false, false, true] },
+  { label: "Mjesečni izvještaj rezultata", values: [true, true, true] },
+  { label: "Dashboard uživo", values: [false, true, true] },
+  { label: "AI review collector (recenzije → bolji SEO)", values: [false, true, true] },
+  { label: "Podsjetnici protiv no-showova", values: [false, true, true] },
+  { label: "Reaktivacija neaktivnih pacijenata (recall)", values: [false, true, true] },
   { label: "Skripte — pitanja, odgovori, eskalacija", values: [true, true, true] },
-  { label: "Skripte — razgovor doktor–pacijent (visokovrijedni tretmani)", values: [false, true, true] },
-  { label: "Smjernice za ton komunikacije (brend voice)", values: [true, true, true] },
-  { label: "Brend audit + pregled vizualnog identiteta", values: [false, true, true] },
-  { label: "Smjernice za fotografiju", values: [false, false, true] },
-  { label: "SEO ključne riječi", values: [false, "3 ključne riječi", "10 ključnih riječi"] },
-  { label: "Vođenje Google/Meta kampanja", values: [false, false, "uključeno do €1.500 budžeta"] },
-  { label: "Sekvenca podsjetnika e-mailom", values: [false, "osnovna", "potpuna"] },
-  { label: "Stručni LinkedIn sadržaj (objave/mj.)", values: [false, "2", "4"] },
-  { label: "Plasman u stručnim medijima", values: [false, false, "1 prilog/kvartal"] },
-  { label: "Dogovaranje nastupa na konferencijama", values: [false, false, true] },
+  { label: "Skripte — razgovor doktor–pacijent (high-ticket)", values: [false, true, true] },
+  { label: "AI gatekeeper — filtrira high-ticket pacijente", values: [false, false, true] },
+  { label: "AI outbound caller (budi stare leadove/pacijente)", values: [false, false, true] },
+  { label: "CRO optimizacija funnela (poziv → stolica)", values: [false, false, true] },
+  { label: "Brendiranje + ton komunikacije (brend voice)", values: [false, false, true] },
+  { label: "Marketing (Google/Meta) + SEO", values: [false, false, "uključeno do €1.500 budžeta"] },
+  { label: "Stručni LinkedIn sadržaj + PR", values: [false, false, true] },
+  { label: "Kloniran glas + podrška za više lokacija", values: [false, false, true] },
   { label: "Pregled rezultata s Leonardom", values: [false, "mjesečno", "tjedno"] },
-  { label: "Tromjesečna strateška sesija", values: [false, true, true] },
-  { label: "Vrijeme odgovora na WhatsApp", values: ["48 h", "24 h", "4 h"] },
+  { label: "Pay-per-result opcija (15% po pacijentu)", values: [true, true, true] },
+  { label: "Vrijeme odgovora (podrška)", values: ["48 h", "24 h", "4 h"] },
 ];
 
 const TIMELINE = [
@@ -267,16 +270,18 @@ export default function PlimaLandingPage() {
               Premium partner za rast · privatne klinike · Hrvatska
             </div>
             <h1 className="text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Plima ne prodaje AI alat.{" "}
+              Ne propusti nijednog pacijenta.{" "}
               <span className="bg-gradient-to-r from-cyan-300 via-sky-300 to-cyan-200 bg-clip-text text-transparent">
-                Prodajemo kompletnu mehaniku rasta klinike.
+                Od AI recepcionarke do potpune mehanike rasta klinike.
               </span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-slate-300 sm:text-xl">
-              Vanjski tim za rast — operativa + marketing + brend + odnosi s
-              javnošću — za cijenu ispod jedne nepunoradno zaposlene osobe.
-              Riva AI asistentica diže svaki poziv 24 sata dnevno, mi gradimo
-              brend i privlačimo nove pacijente dok se vi bavite postojećima.
+              Počni s AI recepcionarkom koja hvata propuštene i izvanradne
+              pozive (od €500/mj) — vi i dalje dižete telefon, Riva hvata samo
+              ono što bi pobjeglo i pretvara to u rezervacije. Kad vidiš
+              rezultat, skaliramo do potpune mehanike rasta: svi kanali 0–24,
+              reaktivacija pacijenata, AI gatekeeper za high-ticket slučajeve i
+              brend.
             </p>
             <p className="mt-4 max-w-2xl text-sm text-slate-400 sm:text-base">
               <span className="font-medium text-cyan-300">
@@ -309,7 +314,7 @@ export default function PlimaLandingPage() {
 
             {/* Hero proof points */}
             <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Stat label="MJESEČNO OD" value="€797" sub="paket Mreža" />
+              <Stat label="MJESEČNO OD" value="€500" sub="AI Recepcionarka" />
               <Stat
                 label="VRIJEME POSTAVLJANJA"
                 value="14 dana"
@@ -345,7 +350,8 @@ export default function PlimaLandingPage() {
             <br />
             <br />
             <span className="text-white">
-              Plima za €1.497 mjesečno. Sutra startate.
+              Plima radi sve to. A ulaz je samo AI recepcionarka — od €500
+              mjesečno. Sutra startate.
             </span>
           </blockquote>
         </div>
@@ -418,7 +424,7 @@ export default function PlimaLandingPage() {
               Cijene
             </p>
             <h2 className="text-3xl font-bold text-white sm:text-4xl">
-              3 paketa — od probnog pristupa do potpunog partnera za rast
+              3 paketa — od AI recepcionarke do potpunog partnera za rast
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-400">
               Svi paketi imaju 14-dnevno postavljanje. Godišnja pretplata —
@@ -429,37 +435,37 @@ export default function PlimaLandingPage() {
           {/* Tier headline cards */}
           <div className="mb-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
             <TierCard
-              name="Plima Mreža"
+              name="AI Recepcionarka"
               setupPrice="€997"
-              monthly="€797"
-              icp="Samostalna praksa, manje od 100 poziva mjesečno, jak nastup na društvenim mrežama. Probni pristup."
-              tagline='„Probni pristup — Riva odgovara na svaku poruku, vi vidite kako se mijenja stopa pretvorbe poziva u rezervacije."'
+              monthly="€500"
+              icp="Samostalna praksa / klinika koja gubi propuštene i izvanradne pozive. Najlakši ulaz, bez rizika."
+              tagline='„Vi i dalje dižete telefon — Riva hvata samo ono što bi pobjeglo (propuštene i izvanradne pozive) i pretvara ih u rezervacije. Dokaz rezultata u 30 dana."'
               accent="from-slate-700/40 to-slate-900/40 border-slate-500/40"
               accentText="text-slate-300"
-              cta="Krenuti s probnim paketom →"
+              cta="Krenuti s AI recepcionarkom →"
               href={BOOKING_HREF}
             />
             <TierCard
-              name="Plima Voice"
-              setupPrice="€1.997"
-              monthly="€1.497"
-              icp="Premium klinike, 100–300 poziva mjesečno. Standardni paket za 80 % naših klijenata."
-              tagline='„Kompletan operativni stroj + brend + organski rast. Riva diže svaki poziv, mi gradimo brend."'
+              name="AI Front Desk"
+              setupPrice="€1.900"
+              monthly="€1.500"
+              icp="Premium klinike, 100–300 poziva mjesečno. Kompletna recepcija na svim kanalima."
+              tagline='„Riva na svim kanalima 0–24 + recenzije + podsjetnici + reaktivacija pacijenata. Puni kalendar bez novog osoblja."'
               accent="from-cyan-500/25 to-cyan-700/15 border-cyan-400/70"
               accentText="text-cyan-200"
               featured
-              cta="Dogovori razgovor za Voice →"
+              cta="Dogovori razgovor za Front Desk →"
               href={BOOKING_HREF}
             />
             <TierCard
-              name="Plima Premium"
-              setupPrice="€2.997"
-              monthly="€2.497"
-              icp="Premium grupe s više lokacija. Potpuni partner za rast."
-              tagline='„Potpuni partner za rast. Voice + plaćeni mediji + više lokacija + kloniran glas + tjedni strateški poziv."'
+              name="Plima"
+              setupPrice="€2.900"
+              monthly="do €5.000"
+              icp="Premium klinike i grupe koje žele rast od high-ticket slučajeva. Potpuni partner."
+              tagline='„Sve iz Front Deska + AI gatekeeper koji filtrira high-ticket pacijente, outbound reaktivacija, CRO i brend. Da se baviš stomatologijom, ne telefonom."'
               accent="from-amber-500/15 to-amber-800/10 border-amber-400/50"
               accentText="text-amber-200"
-              cta="Razgovarajmo o Premiumu →"
+              cta="Razgovarajmo o Plimi →"
               href={BOOKING_HREF}
             />
           </div>
@@ -474,13 +480,13 @@ export default function PlimaLandingPage() {
                       Element
                     </th>
                     <th className="px-3 py-3 text-center font-semibold text-slate-300">
-                      Mreža
+                      AI Recepcija
                     </th>
                     <th className="px-3 py-3 text-center font-semibold text-cyan-200">
-                      Voice ⭐
+                      Front Desk ⭐
                     </th>
                     <th className="px-3 py-3 text-center font-semibold text-amber-200">
-                      Premium
+                      Plima
                     </th>
                   </tr>
                 </thead>
@@ -516,8 +522,7 @@ export default function PlimaLandingPage() {
           </div>
 
           <p className="mt-6 text-center text-xs text-slate-500">
-            * Godišnja pretplata (Voice godišnje €16.166 umjesto €17.964 kod
-            mjesečnog plaćanja) — popust 10 %.
+            * Godišnja pretplata — popust 10 %.
           </p>
         </div>
       </section>

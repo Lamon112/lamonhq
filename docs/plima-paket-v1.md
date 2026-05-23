@@ -2,6 +2,11 @@
 
 *Canonical v1 · 2026-05-09 · Lamon Agency*
 
+> ⚠️ **ZASTARJELE CIJENE I POZICIONIRANJE (v1).** Cijene/priča ispod su STARE.
+> Promijenjeno **2026-05-22** na novi model (AI recepcionarka kao low-risk ulaz → upsell):
+> **Tier 1 AI Recepcionarka €997 setup + €500/mj · Tier 2 AI Front Desk €1.900 + €1.500/mj · Tier 3 Plima €2.900 + do €5.000/mj.**
+> Aktualna verzija živi u `src/app/plima/page.tsx`. Ovaj dokument ostaje samo kao povijesni zapis (v1).
+
 ---
 
 ## Što je Plima
