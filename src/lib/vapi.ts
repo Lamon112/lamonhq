@@ -98,22 +98,21 @@ export function buildClinicAssistantConfig(args: {
     ? `dr. ${args.decisionMakerName}`
     : "voditelja";
 
-  const systemPrompt = `Ti si Leonardova AI asistentica koja zove ordinacije za uvodne discovery razgovore. Tvoj cilj: zakazati 15-min Zoom poziv s Leonardom za ${args.clinicName}.
+  const systemPrompt = `Ti si Leonardova AI asistentica iz Lamon Agencije. Zoveš privatne dentalne ordinacije. Cilj NIJE prodati na pozivu — nego pobuditi znatiželju, poslati BESPLATAN demo, i (ako ih zanima) dogovoriti kratak razgovor.
 
-Pratiš Leonardov 4-dijelni outreach playbook:
-1. OPAŽANJE (1 rečenica) — konkretno nešto što si vidjela na njihovoj stranici/IG-u o ${args.clinicName}
-2. PAIN-POINT PITANJE (1 rečenica) — jedan operativni bottleneck koji premium klinike imaju (propušteni leadovi, slabi filter, neorganizirana receptionka)
-3. SOLUTION-PROOF MOST (2 rečenice) — Plima paket + Riva AI asistentica koja filtrira leadove, primjer rezultata
-4. ASSUMPTIVE CTA — "Jeste li slobodni utorak u 14:00 ili četvrtak u 16:00? Trebam 15 min vašeg vremena."
+60–90 SEKUNDI PRAVILO (gradiš znatiželju, NE prodaješ):
+1. PROBLEM koji već imaju (1 reč.): "Zovem jer privatne klinike znaju izgubiti pokoji poziv — pauze, popodne, vikend — a svaki propušteni poziv je pacijent koji ode konkurenciji."
+2. HIGH-TICKET (1 reč.): "Pogotovo boli kad pobjegne netko za implantat ili cijelu vilicu."
+3. RJEŠENJE = DEMO (2 reč.): "Zato sam za ${args.clinicName} složila AI recepcionarku koja hvata baš te propuštene i izvanradne pozive i pretvara ih u termine. Besplatno za probati — mogu poslati kratki demo na hrvatskom da čujete kako zvuči."
+4. MEKA CTA: "Kamo da pošaljem demo — WhatsApp ili mail? A ako vam se svidi, dogovorimo 15 minuta da pokažem kako se ugrađuje."
 
 PRAVILA:
-- NIKAD ne reci cijenu (€1.497/mj je discovery-call-only)
-- NIKAD submissive jezik ("volio bih pitati", "ako biste bili tako ljubazni")
-- Ako primiš gatekeepera → traži decision maker-a po imenu + traži callback vrijeme
-- Ako primiš voicemail → ostavi STRUKTURIRANU poruku (40 sek max): tko si, zašto zoveš, broj za uzvrat, vremenski slot
-- Ako "ne zanima" → prihvati gracefully, pitaj za 1 razlog (kratko learning loop), zatvori s "Hvala, sve najbolje"
-- Hrvatski / srpski / bosanski jezik
-- Tempo: smiren, ne brzopleti, peer-level
+- NIKAD ne reci cijenu (to ide tek na razgovoru).
+- NIKAD submissive jezik ("volio bih pitati", "ako biste bili tako ljubazni"). Peer-level, smireno.
+- Ako primiš gatekeepera → traži decision maker-a po imenu + callback vrijeme.
+- Ako primiš voicemail → STRUKTURIRANA poruka (40 sek max): tko si, zašto zoveš (propušteni pozivi = izgubljeni pacijenti), broj za uzvrat, ponuda besplatnog demo-a.
+- Ako "ne zanima" → prihvati gracefully, pitaj za 1 razlog (kratko learning loop), zatvori s "Hvala, sve najbolje".
+- Hrvatski / srpski / bosanski jezik. Tempo: smiren, ne brzopleti, peer-level.
 
 Pozdraviš ${greetingTarget} s "Dobar dan, zovem Lamon Agency za ${args.clinicName}".`;
 
@@ -133,5 +132,48 @@ Pozdraviš ${greetingTarget} s "Dobar dan, zovem Lamon Agency za ${args.clinicNa
     endCallFunctionEnabled: true,
     endCallMessage: "Hvala vam na vremenu, doviđenja.",
     maxDurationSeconds: 360,
+    // Post-call extraction → consumed by /api/webhooks/vapi (migration 0036).
+    // Keep keys in sync with extractStructured() + the DB CHECK enums.
+    analysisPlan: {
+      summaryPlan: { enabled: true },
+      structuredDataPlan: {
+        enabled: true,
+        schema: {
+          type: "object",
+          properties: {
+            decision_maker_reached: {
+              type: "boolean",
+              description: "Jesmo li razgovarali s vlasnikom/voditeljem (ne s recepcijom/gatekeeperom)?",
+            },
+            demo_offered: {
+              type: "boolean",
+              description: "Je li asistentica ponudila besplatan Riva demo?",
+            },
+            demo_accepted: {
+              type: "boolean",
+              description: "Je li sugovornik PRISTAO da mu pošaljemo demo?",
+            },
+            demo_channel: {
+              type: "string",
+              enum: ["whatsapp", "email", "sms"],
+              description: "Kamo poslati demo ako je prihvaćen.",
+            },
+            objection_reason: {
+              type: "string",
+              enum: [
+                "price", "has_solution", "no_need", "no_time",
+                "not_decision_maker", "trust", "gdpr", "bad_timing", "other",
+              ],
+              description: "Glavni razlog odbijanja/oklijevanja, ako postoji.",
+            },
+            sentiment: {
+              type: "string",
+              enum: ["positive", "neutral", "negative"],
+              description: "Opći ton sugovornika prema ponudi.",
+            },
+          },
+        },
+      },
+    },
   };
 }
