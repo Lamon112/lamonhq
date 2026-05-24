@@ -231,6 +231,7 @@ export interface OwnerRadarClinic {
   source_urls: string[];
   enrichment_status: EnrichmentStatus;
   outreach_status: OutreachStatus;
+  outreach_sent_at: string | null;
   enrichment_error: string | null;
   enriched_at: string | null;
   last_surfaced_at: string | null;

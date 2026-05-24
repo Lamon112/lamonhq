@@ -21,6 +21,7 @@ import {
   User as UserIcon,
   Star,
   TrendingUp,
+  Send,
 } from "lucide-react";
 import type { OwnerRadarClinic } from "@/lib/agentOwnerRadar";
 import { packageLabel } from "@/lib/agentOwnerRadar";
@@ -53,18 +54,23 @@ interface TodayPayload {
 export function OwnerRadarPanel() {
   const [batches, setBatches] = useState<BatchSummary[] | null>(null);
   const [today, setToday] = useState<TodayPayload | null>(null);
+  const [contacted, setContacted] = useState<OwnerRadarClinic[] | null>(null);
+  const [tab, setTab] = useState<"radar" | "javljeni">("radar");
 
   async function refresh() {
     try {
-      const [listRes, todayRes] = await Promise.all([
+      const [listRes, todayRes, contactedRes] = await Promise.all([
         fetch("/api/owner-radar/batches").then((r) => r.json()),
         fetch("/api/owner-radar/today").then((r) => r.json()),
+        fetch("/api/owner-radar/contacted").then((r) => r.json()),
       ]);
       setBatches(listRes.batches ?? []);
       setToday(todayRes ?? null);
+      setContacted(contactedRes.clinics ?? []);
     } catch {
       setBatches([]);
       setToday({ ok: false, batch: null, clinics: [], isToday: false });
+      setContacted([]);
     }
   }
 
@@ -72,7 +78,33 @@ export function OwnerRadarPanel() {
     refresh();
   }, []);
 
+  // Mark a clinic's outreach status, then refresh both lists so it moves
+  // between "Radar" and "Javljeni vlasnici".
+  async function markStatus(clinicId: string, status: string) {
+    try {
+      await fetch("/api/owner-radar/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clinicId, outreach_status: status }),
+      });
+    } finally {
+      refresh();
+    }
+  }
+
+  const CONTACTED_SET = new Set([
+    "sent",
+    "replied",
+    "booked",
+    "lost",
+    "do_not_contact",
+  ]);
   const todayHasBatch = !!today?.batch;
+  // Active radar = today's batch minus anyone already contacted (moved to Javljeni).
+  const radarClinics = (today?.clinics ?? []).filter(
+    (c) => !CONTACTED_SET.has(c.outreach_status),
+  );
+  const javljeniClinics = contacted ?? [];
 
   return (
     <div className="space-y-4">
@@ -133,12 +165,64 @@ export function OwnerRadarPanel() {
         ) : null}
       </div>
 
+      {/* ── Tabs: Radar vs Javljeni vlasnici ──────────────────── */}
+      <div className="flex gap-2">
+        <button
+          onClick={() => setTab("radar")}
+          className={`flex-1 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${
+            tab === "radar"
+              ? "border-amber-400/50 bg-amber-500/15 text-amber-200"
+              : "border-text-muted/30 bg-bg-card/40 text-text-muted hover:text-text"
+          }`}
+        >
+          Radar{radarClinics.length > 0 ? ` (${radarClinics.length})` : ""}
+        </button>
+        <button
+          onClick={() => setTab("javljeni")}
+          className={`flex-1 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${
+            tab === "javljeni"
+              ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-200"
+              : "border-text-muted/30 bg-bg-card/40 text-text-muted hover:text-text"
+          }`}
+        >
+          Javljeni vlasnici{javljeniClinics.length > 0 ? ` (${javljeniClinics.length})` : ""}
+        </button>
+      </div>
+
       {/* ── Clinic cards ──────────────────────────────────────── */}
-      {today?.clinics && today.clinics.length > 0 && (
+      {tab === "radar" ? (
+        radarClinics.length > 0 ? (
+          <div className="space-y-3">
+            {radarClinics.map((c, i) => (
+              <ClinicCard
+                key={c.id}
+                clinic={c}
+                rank={i + 1}
+                onStatusChange={markStatus}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-lg border border-text-muted/30 bg-bg-card/40 p-4 text-sm text-text-muted">
+            Nema aktivnih kandidata u radaru.
+            {javljeniClinics.length > 0 && " Pogledaj „Javljeni vlasnici”."}
+          </div>
+        )
+      ) : javljeniClinics.length > 0 ? (
         <div className="space-y-3">
-          {today.clinics.map((c, i) => (
-            <ClinicCard key={c.id} clinic={c} rank={i + 1} />
+          {javljeniClinics.map((c, i) => (
+            <ClinicCard
+              key={c.id}
+              clinic={c}
+              rank={i + 1}
+              onStatusChange={markStatus}
+              contacted
+            />
           ))}
+        </div>
+      ) : (
+        <div className="rounded-lg border border-text-muted/30 bg-bg-card/40 p-4 text-sm text-text-muted">
+          Još nisi nikome javio. Označi karticu kao „Poslano” da se pojavi ovdje.
         </div>
       )}
 
@@ -209,11 +293,15 @@ export function OwnerRadarPanel() {
 function ClinicCard({
   clinic,
   rank,
+  onStatusChange,
+  contacted,
 }: {
   clinic: OwnerRadarClinic;
   rank: number;
+  onStatusChange?: (clinicId: string, status: string) => void;
+  contacted?: boolean;
 }) {
-  const [dmOpen, setDmOpen] = useState(rank === 1); // expand top-ranked by default
+  const [dmOpen, setDmOpen] = useState(rank === 1 && !contacted); // expand top-ranked in radar
   const [copied, setCopied] = useState(false);
 
   function copyDm() {
@@ -310,6 +398,46 @@ function ClinicCard({
           </div>
         </div>
       </div>
+
+      {/* Outreach status + actions ("poslano → Javljeni vlasnici") */}
+      {onStatusChange && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <StatusBadge
+            status={clinic.outreach_status}
+            sentAt={clinic.outreach_sent_at}
+          />
+          {clinic.outreach_status === "none" ||
+          clinic.outreach_status === "drafted" ? (
+            <button
+              onClick={() => onStatusChange(clinic.id, "sent")}
+              className="flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200 transition-colors hover:border-amber-400 hover:bg-amber-500/20"
+            >
+              <Send size={12} /> Označi kao poslano
+            </button>
+          ) : clinic.outreach_status === "sent" ? (
+            <>
+              <StatusActionBtn onClick={() => onStatusChange(clinic.id, "replied")}>
+                Odgovorili
+              </StatusActionBtn>
+              <StatusActionBtn onClick={() => onStatusChange(clinic.id, "booked")}>
+                Bukirano
+              </StatusActionBtn>
+              <StatusActionBtn onClick={() => onStatusChange(clinic.id, "lost")}>
+                Izgubljeno
+              </StatusActionBtn>
+            </>
+          ) : clinic.outreach_status === "replied" ? (
+            <>
+              <StatusActionBtn onClick={() => onStatusChange(clinic.id, "booked")}>
+                Bukirano
+              </StatusActionBtn>
+              <StatusActionBtn onClick={() => onStatusChange(clinic.id, "lost")}>
+                Izgubljeno
+              </StatusActionBtn>
+            </>
+          ) : null}
+        </div>
+      )}
 
       {/* Outreach hook signals */}
       {clinic.outreach_hook && (
@@ -866,5 +994,63 @@ function KvList({ rows }: { rows: Row[] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+// ─── Outreach status badge + action button ──────────────────────────
+
+function StatusBadge({
+  status,
+  sentAt,
+}: {
+  status: string;
+  sentAt: string | null;
+}) {
+  const map: Record<string, { label: string; cls: string }> = {
+    none: { label: "novo", cls: "border-text-muted/30 text-text-muted" },
+    drafted: { label: "draft", cls: "border-text-muted/40 text-text-dim" },
+    sent: {
+      label: "poslano",
+      cls: "border-amber-400/40 bg-amber-500/10 text-amber-200",
+    },
+    replied: {
+      label: "odgovorili",
+      cls: "border-sky-400/40 bg-sky-500/10 text-sky-200",
+    },
+    booked: {
+      label: "bukirano",
+      cls: "border-emerald-400/40 bg-emerald-500/10 text-emerald-200",
+    },
+    lost: {
+      label: "izgubljeno",
+      cls: "border-red-400/40 bg-red-500/10 text-red-200",
+    },
+    do_not_contact: { label: "DNC", cls: "border-red-400/40 text-red-300" },
+  };
+  const s = map[status] ?? map.none;
+  const showDate = sentAt && status !== "none" && status !== "drafted";
+  const d = showDate ? new Date(sentAt).toLocaleDateString("hr-HR") : null;
+  return (
+    <span className={`rounded border px-2 py-0.5 text-[11px] font-medium ${s.cls}`}>
+      {s.label}
+      {d ? ` · ${d}` : ""}
+    </span>
+  );
+}
+
+function StatusActionBtn({
+  onClick,
+  children,
+}: {
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="rounded border border-text-muted/40 bg-bg/40 px-2.5 py-1 text-xs text-text-dim transition-colors hover:border-gold/50 hover:text-text"
+    >
+      {children}
+    </button>
   );
 }
