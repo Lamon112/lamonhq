@@ -124,11 +124,65 @@ Pozdraviš ${greetingTarget} s "Dobar dan, zovem Lamon Agency za ${args.clinicNa
       model: "claude-sonnet-4-5",
       messages: [{ role: "system", content: systemPrompt }],
     },
+    // Voice + 2-tier fallback. Riva Reliability Protocol v1 (29.05.2026)
+    // says every new assistant ships with a fallback so a momentary
+    // vendor hiccup doesn't drop the call. As of 31.05.2026 we have a
+    // Pro Voice Clone of Daniel Lamon (60yo CRO male, deep bariton,
+    // peer-level authority for clinic owners 55+). Daniel is primary;
+    // Bella (ex-Riva default) is the secondary 11Labs voice; Cartesia
+    // is the cross-vendor last-resort. See Notion: "Practice Agents
+    // — Owner Practice + Sales Team Practice (31.05.2026)" + "Riva
+    // Reliability Protocol v1 — kanonska referenca".
+    //
+    // Daniel voice ID requires consent verification on ElevenLabs Voice
+    // Lab before TTS works; until verified, ElevenLabs falls back to
+    // Bella automatically via the fallback chain below.
     voice: {
       provider: "11labs",
-      voiceId: process.env.ELEVENLABS_HR_VOICE_ID ?? "21m00Tcm4TlvDq8ikWAM",
+      voiceId:
+        process.env.ELEVENLABS_DANIEL_VOICE_ID ??
+        process.env.ELEVENLABS_HR_VOICE_ID ??
+        "21m00Tcm4TlvDq8ikWAM",
+      model: "eleven_multilingual_v2",
+      fallbackPlan: {
+        voices: [
+          // Tier 1 fallback: original Bella default (Riva v1).
+          {
+            provider: "11labs",
+            voiceId:
+              process.env.ELEVENLABS_HR_VOICE_ID ?? "21m00Tcm4TlvDq8ikWAM",
+            model: "eleven_multilingual_v2",
+          },
+          // Tier 2 fallback: cross-vendor Cartesia sonic-3.5.
+          {
+            provider: "cartesia",
+            model: "sonic-3.5",
+            voiceId:
+              process.env.CARTESIA_HR_VOICE_ID ??
+              "57dcab65-68ac-45a6-8480-6c4c52ec1cd1",
+          },
+        ],
+      },
     },
-    transcriber: { provider: "deepgram", language: lang === "hr" ? "hr" : lang },
+    // Transcriber + fallback transcriber. Whisper Large on Deepgram
+    // was unstable (29.05.2026 03:15 outage) — Nova 3 is native
+    // Deepgram, more reliable. AssemblyAI fallback kicks in if Deepgram
+    // returns a 5xx mid-call. Per Riva Reliability Protocol v1.
+    transcriber: {
+      provider: "deepgram",
+      model: "nova-3",
+      language: lang === "hr" ? "hr" : lang,
+      fallbackPlan: {
+        transcribers: [
+          {
+            provider: "assembly-ai",
+            language: lang === "hr" ? "hr" : lang,
+            formatTurns: true,
+            disablePartialTranscripts: false,
+          },
+        ],
+      },
+    },
     endCallFunctionEnabled: true,
     endCallMessage: "Hvala vam na vremenu, doviđenja.",
     maxDurationSeconds: 360,
