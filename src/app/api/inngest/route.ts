@@ -25,10 +25,18 @@ import { scriptGenerator } from "@/lib/inngest/functions/scriptGenerator";
 import { igTokenMonitor } from "@/lib/inngest/functions/igTokenMonitor";
 import { igCommentBackfill } from "@/lib/inngest/functions/igCommentBackfill";
 import { ownerRadarCron } from "@/lib/inngest/functions/ownerRadarCron";
+import { rivaSyntheticTest } from "@/lib/inngest/functions/rivaSyntheticTest";
+import {
+  dailyFiveCron,
+  dailyFiveManualTest,
+} from "@/lib/inngest/functions/dailyFiveCron";
 // NOTE: clinicCallerCron (AI Vapi voice) was a misunderstanding of
 // Leonardov 2026-05-14 plan. Real plan = HIRE HUMAN COLD CALLER paid
 // €200/close. The cron + Vapi webhook are kept in repo but NOT registered
 // because they'd waste Inngest slots and we don't have Vapi env anyway.
+// rivaSyntheticTest is the reliability check for the demo Riva assistant
+// (see Notion: Riva Reliability Protocol v1) — runs daily, pings vendor
+// status + Vapi 24h error rate, alerts on red signals only.
 
 // Vercel function-level maxDuration. Inngest invokes our serverless
 // function once per step; if any step takes longer than this it times
@@ -53,6 +61,9 @@ export const { GET, POST, PUT } = serve({
     igTokenMonitor,
     igCommentBackfill,
     ownerRadarCron,
+    rivaSyntheticTest,
+    dailyFiveCron,
+    dailyFiveManualTest,
   ],
   // Allow long-running steps without Vercel cutting them off — Inngest
   // takes over execution; this route only sends/receives step signals.
