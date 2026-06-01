@@ -235,9 +235,24 @@ const VOICE_IDS = {
   "11labs_female_receptionist": env.ELEVENLABS_RECEPTIONIST_VOICE_ID ?? "EXAVITQu4vr4xnSDxMaL", // Bella
 };
 
+// Short persona display names (Vapi limit: 40 chars)
+const PERSONA_SHORT_NAMES = {
+  skeptical_old_school: "Marko",
+  tech_curious_young: "Ana",
+  busy_aggressive_price: "Tomislav",
+  warm_polite_passive: "Vesna",
+  receptionist_friendly_helpful: "Snjezana",
+  receptionist_gatekeeper_strict: "Marina",
+  receptionist_distracted_busy: "Iva",
+  doctor_call2_warm: "Dr Horvat C2",
+  doctor_call2_skeptical: "Dr Bukovac C2",
+  doctor_call2_distracted: "Dr Tomislav C2",
+};
+
 function buildVapiConfig({ kind, persona, def }) {
   const isOwner = kind === "owner";
-  const name = `${isOwner ? "Owner" : "Sales Team"} Practice — ${persona}`;
+  const shortName = PERSONA_SHORT_NAMES[persona] ?? persona;
+  const name = `${isOwner ? "Owner" : "Sales"} Practice - ${shortName}`;
 
   const systemPrompt = `${def.brief}
 
@@ -297,7 +312,7 @@ NAKON POZIVA: generiraš detaljan feedback za vježbača (vidi analysisPlan).`;
     firstMessage: def.firstMessage,
     model: {
       provider: "anthropic",
-      model: "claude-sonnet-4-5",
+      model: "claude-3-5-sonnet-20241022",  // Vapi-supported alias (effectively current Sonnet)
       messages: [{ role: "system", content: systemPrompt }],
       temperature: 0.85,
     },
@@ -320,7 +335,7 @@ NAKON POZIVA: generiraš detaljan feedback za vježbača (vidi analysisPlan).`;
       fallbackPlan: {
         transcribers: [{
           provider: "assembly-ai",
-          language: "hr",
+          language: "multi",  // AssemblyAI ne podržava "hr" direktno; "multi" auto-detektira jezik
           formatTurns: true,
           disablePartialTranscripts: false,
         }],

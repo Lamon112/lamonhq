@@ -140,27 +140,26 @@ Sad zoveš. Pozdraviš profesionalno. Slušaš pažljivo. Smiren si.`;
 // ────────────────────────────────────────────────────────────────────
 
 const config = {
-  name: "Production Daniel — Clinic Cold Caller",
+  name: "Daniel - Clinic Cold Caller",  // <40 chars Vapi limit
   firstMessage: "Dobar dan, Daniel Lamon ovdje iz Lamon Agencije. Smijem li znati Vaše ime?",
   model: {
     provider: "anthropic",
-    model: "claude-sonnet-4-5",
+    model: "claude-3-5-sonnet-20241022",  // Vapi-supported alias
     messages: [{ role: "system", content: SYSTEM_PROMPT }],
     temperature: 0.5,  // produkcijski niži temp = stabilnije izvedbe
   },
+  // Voice: Bella kao primary trenutno. Razlog: Daniel PVC još trenira (2-6h)
+  // + Vapi ne vidi Daniel ID jer ElevenLabs Creator API key nije linkana u
+  // Vapi credentials. Kad PVC završi + Leonardo linka ElevenLabs API u Vapi
+  // dashboard, swap-amo voiceId preko Vapi API PATCH /assistant/<id> bez
+  // potrebe ponovnog kreiranja.
   voice: {
     provider: "11labs",
-    voiceId: DANIEL_VOICE ?? BELLA_VOICE,  // ako Daniel ID nije setiran, koristi Bella direktno
+    voiceId: BELLA_VOICE,
     model: "eleven_multilingual_v2",
     fallbackPlan: {
       voices: [
-        // Tier 1 fallback: Bella (Riva v1 default)
-        {
-          provider: "11labs",
-          voiceId: BELLA_VOICE,
-          model: "eleven_multilingual_v2",
-        },
-        // Tier 2 fallback: Cartesia cross-vendor
+        // Cross-vendor fallback: Cartesia sonic-3.5
         {
           provider: "cartesia",
           model: "sonic-3.5",
@@ -177,7 +176,7 @@ const config = {
       transcribers: [
         {
           provider: "assembly-ai",
-          language: "hr",
+          language: "multi",  // AssemblyAI ne podržava "hr" direktno; "multi" auto-detektira
           formatTurns: true,
           disablePartialTranscripts: false,
         },
