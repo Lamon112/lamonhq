@@ -50,6 +50,14 @@ export async function updateSession(request: NextRequest) {
     // Baywash client microsite — premium auto detailing studio, Viškovo.
     // Public so Max's clients (and Max himself!) land without HQ login gate.
     pathname.startsWith("/baywash") ||
+    // Haroon AI DM Setter demo - proof-of-concept page for partnership
+    // pitch. Public so Haroon can open without HQ login gate.
+    pathname.startsWith("/haroon-demo") ||
+    pathname.startsWith("/api/haroon-chat") ||
+    // Daniel mobile call trigger - Leonardo's personal phone-from-anywhere.
+    // Secret-guarded inside the route, so middleware shouldn't gate it.
+    pathname.startsWith("/d") ||
+    pathname.startsWith("/api/daniel-call") ||
     pathname.startsWith("/api/webhooks") ||
     pathname.startsWith("/api/cron") ||
     pathname.startsWith("/api/inngest") ||
