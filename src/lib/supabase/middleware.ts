@@ -58,6 +58,9 @@ export async function updateSession(request: NextRequest) {
     // Secret-guarded inside the route, so middleware shouldn't gate it.
     pathname.startsWith("/d") ||
     pathname.startsWith("/api/daniel-call") ||
+    // Live listen-along page for Daniel cold calls (secret-guarded)
+    pathname.startsWith("/listen") ||
+    pathname.startsWith("/api/listen") ||
     pathname.startsWith("/api/webhooks") ||
     pathname.startsWith("/api/cron") ||
     pathname.startsWith("/api/inngest") ||
