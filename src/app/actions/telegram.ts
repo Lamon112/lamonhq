@@ -14,6 +14,13 @@ export interface TelegramConfig {
   notify_briefing?: boolean;
   notify_followups?: boolean;
   notify_inbound?: boolean;
+  /**
+   * Reliability incidents (Riva voice fails, cron failures, vendor
+   * outages). Defaults to true — opt-out only via explicit `false`.
+   * Distinct from operational notifications because they require
+   * immediate human attention.
+   */
+  notify_alerts?: boolean;
   setup_at?: string;
 }
 
@@ -23,6 +30,7 @@ export interface TelegramStatus {
   notifyBriefing: boolean;
   notifyFollowups: boolean;
   notifyInbound: boolean;
+  notifyAlerts: boolean;
   setupAt?: string;
 }
 
@@ -100,6 +108,7 @@ export async function getTelegramStatus(): Promise<TelegramStatus> {
       notifyBriefing: true,
       notifyFollowups: true,
       notifyInbound: true,
+      notifyAlerts: true,
     };
   const c = data.config as TelegramConfig;
   return {
@@ -108,6 +117,7 @@ export async function getTelegramStatus(): Promise<TelegramStatus> {
     notifyBriefing: c.notify_briefing ?? true,
     notifyFollowups: c.notify_followups ?? true,
     notifyInbound: c.notify_inbound ?? true,
+    notifyAlerts: c.notify_alerts ?? true,
     setupAt: c.setup_at,
   };
 }
@@ -179,7 +189,7 @@ export async function sendTestTelegram(): Promise<{
  * explicit per-user routing.
  */
 export async function pushTelegramNotification(
-  notifKind: "briefing" | "followups" | "inbound",
+  notifKind: "briefing" | "followups" | "inbound" | "alerts",
   text: string,
   userId?: string,
   opts: TelegramSendOptions = {},
@@ -243,8 +253,16 @@ export async function pushTelegramNotification(
         ? cfg.notify_briefing
         : notifKind === "followups"
           ? cfg.notify_followups
-          : cfg.notify_inbound;
-    if (flag === false) return;
+          : notifKind === "inbound"
+            ? cfg.notify_inbound
+            : cfg.notify_alerts;
+    // alerts default-ON (cfg.notify_alerts === undefined → send). Other
+    // channels default-OFF when unset, matching legacy behaviour.
+    if (notifKind === "alerts") {
+      if (flag === false) return;
+    } else {
+      if (flag === false) return;
+    }
 
     await sendTelegramMessage(cfg.bot_token, cfg.chat_id, text, opts);
   } catch {
