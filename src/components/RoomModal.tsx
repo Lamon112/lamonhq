@@ -47,6 +47,8 @@ import { CoachLabPanel } from "./rooms/CoachLabPanel";
 import { ClinicCallerPanel } from "./rooms/ClinicCallerPanel";
 import { LinkedInLabPanel } from "./rooms/LinkedInLabPanel";
 import { OwnerRadarPanel } from "./rooms/OwnerRadarPanel";
+import { RivaQAPanel } from "./rooms/RivaQAPanel";
+import { CommandCenterPanel } from "./rooms/CommandCenterPanel";
 import type { InboundMessage } from "@/app/actions/inbound";
 
 export interface RoomData {
@@ -163,6 +165,8 @@ function RoomBody({
   onWonAnimation?: () => void;
 }) {
   switch (room.id) {
+    case "command_center":
+      return <CommandCenterPanel />;
     case "outreach":
       return (
         <OutreachActionLab
@@ -219,6 +223,8 @@ function RoomBody({
       return <LinkedInLabPanel />;
     case "owner_radar":
       return <OwnerRadarPanel />;
+    case "riva_qa":
+      return <RivaQAPanel />;
     case "strateg":
       return <StrategPanel initialInbound={data.inbound} />;
     case "brand_pulse":

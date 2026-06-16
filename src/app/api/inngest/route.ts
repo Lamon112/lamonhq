@@ -26,6 +26,8 @@ import { igTokenMonitor } from "@/lib/inngest/functions/igTokenMonitor";
 import { igCommentBackfill } from "@/lib/inngest/functions/igCommentBackfill";
 import { ownerRadarCron } from "@/lib/inngest/functions/ownerRadarCron";
 import { rivaSyntheticTest } from "@/lib/inngest/functions/rivaSyntheticTest";
+import { rivaQaCron } from "@/lib/inngest/functions/rivaQaCron";
+import { morningBriefCron } from "@/lib/inngest/functions/morningBriefCron";
 import {
   dailyFiveCron,
   dailyFiveManualTest,
@@ -62,6 +64,8 @@ export const { GET, POST, PUT } = serve({
     igCommentBackfill,
     ownerRadarCron,
     rivaSyntheticTest,
+    rivaQaCron,
+    morningBriefCron,
     dailyFiveCron,
     dailyFiveManualTest,
   ],

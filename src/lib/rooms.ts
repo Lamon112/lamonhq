@@ -28,6 +28,7 @@ import {
 export type FloorId = "operations" | "intelligence" | "revenue";
 
 export type RoomId =
+  | "command_center"
   | "outreach"
   | "sent_archive"
   | "discovery"
@@ -50,7 +51,8 @@ export type RoomId =
   | "coach_lab"
   | "clinic_caller"
   | "linkedin_lab"
-  | "owner_radar";
+  | "owner_radar"
+  | "riva_qa";
 
 export interface Room {
   id: RoomId;
@@ -68,6 +70,21 @@ export interface Floor {
   subtitle: string;
   rooms: Room[];
 }
+
+/*
+ * Command Center — agentic jutarnji brief. 5 odjela-agenata (Sales/CMO/Data/
+ * Research/Dev) + CEO orchestrator održe sastanak nad pravim podacima i izbace
+ * 5 najvažnijih stvari za danas po revenue impactu. Prvo što Leonardo otvori
+ * svaki dan. Built 2026-06-15.
+ */
+const commandCenter: Room = {
+  id: "command_center",
+  name: "Command Center",
+  tagline: "Jutarnji brief: 5 agenata + CEO odluče 5 najvažnijih stvari za danas",
+  icon: Sparkles,
+  emoji: "🌅",
+  floor: "operations",
+};
 
 const outreach: Room = {
   id: "outreach",
@@ -367,13 +384,31 @@ const auditLab: Room = {
   floor: "intelligence",
 };
 
+/*
+ * Riva QA — voice-equivalent of Audit Lab. Auto-QA of the live Riva ConvAI
+ * agents (Dentorium / Mostarac / Batinić / B.DENT): config + audio
+ * word-eating differential. Catches demo-killers (phoneme dict deletes
+ * words on multilingual_v2, missing end_call tool, mid-greeting cutoff)
+ * BEFORE a client does. Nightly cron 03:00 + manual "Run audit" button;
+ * Jarvis pages on regression only. Built 2026-06-13.
+ */
+const rivaQa: Room = {
+  id: "riva_qa",
+  name: "Riva QA",
+  tagline:
+    "Auto-QA glasovnih Riva agenata · jedenje riječi · end_call · prekid · alert na regresiju",
+  icon: Activity,
+  emoji: "🩺",
+  floor: "intelligence",
+};
+
 export const FLOORS: Floor[] = [
   {
     id: "operations",
     number: 3,
     name: "Operations Hub",
     subtitle: "Klijenti, Skool B2C, kalendar, brief",
-    rooms: [clients, brandPulse, rivaOps, skoolOps, coachLab, linkedinLab, calendar, brief],
+    rooms: [commandCenter, clients, brandPulse, rivaOps, skoolOps, coachLab, linkedinLab, calendar, brief],
   },
   {
     id: "intelligence",
@@ -386,6 +421,7 @@ export const FLOORS: Floor[] = [
       holmes,
       ownerRadar,
       auditLab,
+      rivaQa,
       nicheHunter,
       scriptLab,
       strateg,
